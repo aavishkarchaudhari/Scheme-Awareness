@@ -1,0 +1,48 @@
+/* Small custom polish for a government-like clean look */
+:root {
+    --gov-blue: #0b4c86;
+    --accent: #ff6f00; /* saffron accent */
+}
+
+.gov-header {
+    background: linear-gradient(90deg, var(--gov-blue), #0a3b6b);
+    color: white;
+}
+
+.gov-accent {
+    color: var(--accent);
+}
+
+.card-glass {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(6px);
+}
+
+.fade-in {
+    animation: fadeIn .35s ease both;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* small accessible focus ring */
+:focus {
+    outline: 3px solid rgba(14, 165, 233, 0.15);
+    outline-offset: 2px;
+}
+
+/* responsive container */
+.maxw {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+}

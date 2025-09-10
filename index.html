@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Scholarship Finder — India (2025)</title>
+
+    <!-- Tailwind CDN for prototype -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- SheetJS for XLSX parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+</head>
+
+<body class="bg-slate-50 text-slate-800 leading-relaxed">
+
+    <!-- HEADER -->
+    <header class="gov-header py-6 shadow-sm">
+        <div class="maxw px-6 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <!-- emblem-like SVG -->
+                <div class="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="text-white">
+                        <circle cx="12" cy="12" r="10" stroke="white" stroke-opacity="0.9" stroke-width="0.8"></circle>
+                        <path d="M6 12h12M12 6v12" stroke="white" stroke-width="1.4" stroke-linecap="round"
+                            stroke-linejoin="round"></path>
+                    </svg>
+                </div>
+
+                <div>
+                    <h1 class="text-white text-xl md:text-2xl font-semibold leading-tight">Scholarship Finder — India
+                        (2025)</h1>
+                    <p class="text-sky-100 text-sm mt-1">Find government & major foundation scholarships tailored to
+                        your profile. Save or download the dataset to seed your backend.</p>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center gap-3">
+                <a href="#results" class="text-sky-100 text-sm hover:underline">Browse Scholarships</a>
+                <button id="downloadSeedBtn"
+                    class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white">Download seed
+                    JSON</button>
+                <button id="downloadCSVBtn"
+                    class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white">Export Eligible
+                    (CSV)</button>
+                <input id="xlsxFile" type="file" accept=".xlsx,.xls" class="hidden" />
+                <button id="loadDefaultXlsxBtn" type="button"
+                    class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white">Load default
+                    XLSX</button>
+                <label for="xlsxFile"
+                    class="text-sm bg-white/10 hover:bg-white/20 px-3 py-1 rounded text-white cursor-pointer">Upload
+                    XLSX</label>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="maxw px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- left column: form -->
+        <section class="lg:col-span-4">
+            <form id="studentForm" class="card-glass p-6 rounded-xl shadow-sm border border-slate-200/60">
+                <h2 class="text-lg font-semibold text-slate-700">Student Profile</h2>
+                <p class="text-sm text-slate-500 mt-1">Fill your details (Indian context). Fields marked * are required.
+                </p>
+
+                <div class="mt-4 grid grid-cols-1 gap-3">
+                    <label class="block">
+                        <span class="text-sm text-slate-700">Full name *</span>
+                        <input required name="name" type="text" placeholder="Your full name"
+                            class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm text-slate-700">Email</span>
+                        <input name="email" type="email" placeholder="you@example.com"
+                            class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                    </label>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="block">
+                            <span class="text-sm text-slate-700">Age *</span>
+                            <input required name="age" type="number" min="14" max="80"
+                                class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                        </label>
+                        <label class="block">
+                            <span class="text-sm text-slate-700">GPA (0-10)</span>
+                            <input name="gpa" type="number" step="0.01" min="0" max="10"
+                                class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                        </label>
+                        <label class="block">
+                            <span class="text-sm text-slate-700">Percentage (%)</span>
+                            <input name="percent" type="number" step="0.01" min="0" max="100"
+                                class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                        </label>
+                    </div>
+
+                    <label class="block">
+                        <span class="text-sm text-slate-700">Education level *</span>
+                        <select required name="level" class="mt-1 block w-full rounded-md border border-slate-200 p-2">
+                            <option value="UG">UG</option>
+                            <option value="PG">PG</option>
+                            <option value="PhD">PhD</option>
+                            <option value="School">School</option>
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm text-slate-700">Course / Stream *</span>
+                        <input list="courses" required name="course"
+                            placeholder="e.g. Computer Science, Mechanical, Medicine, Arts"
+                            class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                        <datalist id="courses">
+                            <option>Computer Science</option>
+                            <option>Engineering</option>
+                            <option>Science</option>
+                            <option>Medicine</option>
+                            <option>Law</option>
+                            <option>Management</option>
+                            <option>Arts</option>
+                            <option>Commerce</option>
+                            <option>Other</option>
+                        </datalist>
+                    </label>
+
+                    <label class="block">
+                        <span class="text-sm text-slate-700">Annual family income (₹) *</span>
+                        <input required name="income" type="number" min="0" step="1000" placeholder="e.g. 250000"
+                            class="mt-1 block w-full rounded-md border border-slate-200 p-2" />
+                    </label>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <label>
+                            <span class="text-sm text-slate-700">Category *</span>
+                            <select required name="category"
+                                class="mt-1 block w-full rounded-md border border-slate-200 p-2">
+                                <option value="General">General</option>
+                                <option value="OBC">OBC</option>
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="EWS">EWS</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span class="text-sm text-slate-700">Gender</span>
+                            <select name="gender" class="mt-1 block w-full rounded-md border border-slate-200 p-2">
+                                <option value="Any">Any</option>
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            <span class="text-sm text-slate-700">Differently Abled</span>
+                            <select name="disabled" class="mt-1 block w-full rounded-md border border-slate-200 p-2">
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label class="block">
+                        <span class="text-sm text-slate-700">State of Domicile</span>
+                        <select name="state" class="mt-1 block w-full rounded-md border border-slate-200 p-2">
+                            <option value="Any">Any</option>
+                            <option>Maharashtra</option>
+                            <option>Karnataka</option>
+                            <option>West Bengal</option>
+                            <option>Kerala</option>
+                            <option>Delhi</option>
+                            <option>Tamil Nadu</option>
+                            <option>Uttar Pradesh</option>
+                            <option>Punjab</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div class="mt-4 flex gap-3 items-center">
+                    <button id="checkBtn" type="submit"
+                        class="px-4 py-2 rounded-md bg-slate-800 text-white hover:bg-slate-900">Check
+                        Eligibility</button>
+                    <button id="resetBtn" type="button"
+                        class="px-3 py-2 rounded-md border border-slate-200 bg-white">Reset</button>
+                    <div id="formMsg" class="text-sm text-amber-600 ml-auto"></div>
+                </div>
+
+                <p class="text-xs text-slate-500 mt-3">This is a client-side demo. Click "Download seed JSON" to get the
+                    scholarship dataset for backend seeding.</p>
+            </form>
+
+            <!-- quick info card -->
+            <div class="mt-6 card-glass p-4 rounded-xl shadow-sm border border-slate-200/60">
+                <h3 class="font-semibold text-slate-700">Legend</h3>
+                <ul class="mt-2 text-sm text-slate-600 space-y-1">
+                    <li>✅ <strong>Eligible</strong> — You meet the scholarship criteria.</li>
+                    <li>❌ <strong>Not Eligible</strong> — Fails on at least one required criterion (reasons shown).</li>
+                    <li>💡 <strong>Suggestions</strong> — How to improve your chances.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- right column: filters + results -->
+        <section id="results" class="lg:col-span-8 space-y-4">
+            <!-- Filters -->
+            <div class="card-glass p-4 rounded-xl shadow-sm border border-slate-200/60">
+                <div class="flex flex-col md:flex-row md:items-center gap-3">
+                    <input id="searchInput" placeholder="Search scholarships by name or keyword..."
+                        class="flex-1 rounded-md border border-slate-200 p-2" />
+                    <select id="filterLevel" class="rounded-md border border-slate-200 p-2">
+                        <option value="Any">Level: Any</option>
+                        <option>UG</option>
+                        <option>PG</option>
+                        <option>PhD</option>
+                        <option>School</option>
+                    </select>
+                    <select id="filterCourse" class="rounded-md border border-slate-200 p-2 hidden sm:block">
+                        <option value="Any">Course: Any</option>
+                        <option>Engineering</option>
+                        <option>Science</option>
+                        <option>Medicine</option>
+                        <option>Management</option>
+                        <option>Arts</option>
+                        <option>Law</option>
+                        <option>Commerce</option>
+                    </select>
+                    <select id="sortBy" class="rounded-md border border-slate-200 p-2">
+                        <option value="relevance">Sort: Relevance</option>
+                        <option value="amountDesc">Amount (High → Low)</option>
+                        <option value="deadlineSoon">Deadline (Soonest)</option>
+                    </select>
+                    <label class="flex items-center gap-2 text-sm">
+                        <input id="eligibleOnly" type="checkbox" />
+                        Eligible only
+                    </label>
+                </div>
+            </div>
+
+            <!-- stats -->
+            <div class="flex items-center justify-between gap-4">
+                <div class="text-sm text-slate-600">Showing results for your profile. Use filters to refine.</div>
+                <div class="text-sm text-slate-600">Total Scholarships: <span id="totalCount">0</span></div>
+            </div>
+
+            <!-- Loader -->
+            <div id="loader" class="hidden p-4 rounded-xl bg-white/60 border border-slate-200 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin"></div>
+                <div>
+                    <div class="font-medium">Checking scholarships...</div>
+                    <div class="text-sm text-slate-500">Evaluating criteria & generating suggestions.</div>
+                </div>
+            </div>
+
+            <!-- Results columns -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-700 flex items-center gap-2">✅ Eligible</h3>
+                    <div id="eligibleList" class="mt-3 space-y-3"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-700 flex items-center gap-2">❌ Not Eligible</h3>
+                    <div id="notEligibleList" class="mt-3 space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- suggestions (full width) -->
+            <div class="card-glass p-4 rounded-xl shadow-sm border border-slate-200/60">
+                <h3 class="text-lg font-semibold text-slate-700 flex items-center gap-2">💡 Suggestions</h3>
+                <div id="suggestionsList" class="mt-3 space-y-2 text-sm text-slate-700"></div>
+            </div>
+
+            <!-- scholarship catalogue table (collapsible) -->
+            <details class="mt-2">
+                <summary class="cursor-pointer px-4 py-3 rounded-md bg-white/60 border border-slate-200">📚 Browse full
+                    scholarship catalogue (seed)</summary>
+                <div id="catalogue" class="mt-3 grid grid-cols-1 gap-3"></div>
+            </details>
+
+        </section>
+    </main>
+
+    <footer class="maxw px-6 py-6 text-center text-xs text-slate-500">
+        Prototype — data is seeded locally. For production, seed your backend DB with the downloaded JSON and implement
+        secure server-side matching.
+    </footer>
+
+    <script>
+        /*
+          Scholarship Finder (single-file)
+          - Embedded dataset (SCHOLARSHIPS) — curated Indian scholarship seeds (2025-focused).
+          - Client-side eligibility checks (level, course, GPA/percent, income, category, gender, disability, state).
+          - Save last profile in localStorage.
+          - Download seed JSON to use for backend seeding.
+          - NOTE: Scholarship fields (deadlines/amounts) are sample-seed data; verify against official sources before publishing.
+        */
+
+        /* Remove inline JS (migrated to app.js) */
+
+        /* -------------------------
+           2) Helper / UI wiring
+           ------------------------- */
+        const form = document.getElementById('studentForm');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loader = document.getElementById('loader');
+        const eligibleList = document.getElementById('eligibleList');
+        const notEligibleList = document.getElementById('notEligibleList');
+        const suggestionsList = document.getElementById('suggestionsList');
+        const totalCount = document.getElementById('totalCount');
+        const searchInput = document.getElementById('searchInput');
+        const filterLevel = document.getElementById('filterLevel');
+        const filterCourse = document.getElementById('filterCourse');
+        const sortBy = document.getElementById('sortBy');
+        const eligibleOnly = document.getElementById('eligibleOnly');
+        const catalogue = document.getElementById('catalogue');
+        const downloadSeedBtn = document.getElementById('downloadSeedBtn');
+        const downloadCSVBtn = document.getElementById('downloadCSVBtn');
+        const formMsg = document.getElementById('formMsg');
+
+        /* Persist last profile to localStorage */
+        const LAST_PROFILE_KEY = 'sf_last_profile';
+        function saveProfile(profile) { localStorage.setItem(LAST_PROFILE_KEY, JSON.stringify(profile)); }
+        function loadProfile() {
+            try {
+                const raw = localStorage.getItem(LAST_PROFILE_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) { return null; }
+        }
+
+        /* Format amount for sorting (try to extract numbers) */
+        function amountNumeric(amountStr) {
+            if (!amountStr) return 0;
+            // find largest number in string
+            const nums = Array.from(amountStr.matchAll(/\\d{2,}/g)).map(m => Number(m[0]));
+            if (nums.length === 0) return 0;
+            return Math.max(...nums);
+        }
+
+        /* Download seed JSON */
+        downloadSeedBtn.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(SCHOLARSHIPS, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'scholarships_seed_2025_india.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        /* Export eligible list as CSV (download) */
+        downloadCSVBtn.addEventListener('click', () => {
+            const rows = Array.from(eligibleList.querySelectorAll('.sch-card')).map(card => {
+                return {
+                    name: card.dataset.name,
+                    level: card.dataset.level,
+                    amount: card.dataset.amount,
+                    deadline: card.dataset.deadline,
+                    reasons: card.dataset.reasons
+                };
+            });
+            if (rows.length === 0) { alert('No eligible scholarships to export.'); return; }
+            const header = 'Name,Level,Amount,Deadline,Reasons\\n';
+            const csv = header + rows.map(r => `"${r.name}","${r.level}","${r.amount}","${r.deadline}","${r.reasons.replace(/"/g, '""')}"`).join('\\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'eligible_scholarships.csv'; a.click(); URL.revokeObjectURL(url);
+        });
+
+        /* Render catalogue listing (compact) */
+
+
+        /* -------------------------
+           3) Eligibility logic
+           ------------------------- */
+
+        /**
+         * Check single scholarship eligibility. Returns { eligible:bool, reasons:[], failed:[] }
+         * Rules:
+         * - Level must match one of scholarship.level OR scholarship.level includes 'Any'
+         * - Course matches if scholarship.course == 'Any' OR student's course contains scholarship.course term
+         * - GPA / Percent: pass if either gpa >= minGpa (if defined) OR percent >= minPercent (if defined). If neither defined, ok.
+         * - Income: if scholarship has incomeLimit (number), student.income must be <= incomeLimit (if scholarship expects means-test)
+         * - Category/Gender/Disabled: match if scholarship has restrictions
+         * - State-specific: if scholarship.states exists, student.state must be one of them
+         */
+        function checkScholarship(student, s) {
+            const reasons = [];
+            const failed = [];
+
+            // LEVEL
+            const sLevels = Array.isArray(s.level) ? s.level : [s.level];
+            if (!sLevels.includes(student.level)) {
+                failed.push(`Required level: ${sLevels.join(', ')}`);
+            } else {
+                reasons.push(`Level: ${student.level}`);
+            }
+
+            // COURSE
+            if (s.course && s.course !== 'Any') {
+                if (!student.course || !student.course.toLowerCase().includes(s.course.toLowerCase())) {
+                    failed.push(`Required course: ${s.course}`);
+                } else {
+                    reasons.push(`Course match: ${s.course}`);
+                }
+            } else {
+                reasons.push('Course: Any');
+            }
+
+            // GPA/PERCENT
+            let gpafail = false;
+            if (typeof s.minGpa === 'number' || typeof s.minPercent === 'number') {
+                let ok = false;
+                if (typeof s.minGpa === 'number' && typeof student.gpa === 'number' && !Number.isNaN(student.gpa)) {
+                    if (student.gpa >= s.minGpa) ok = true;
+                }
+                if (typeof s.minPercent === 'number' && typeof student.percent === 'number' && !Number.isNaN(student.percent)) {
+                    if (student.percent >= s.minPercent) ok = true;
+                }
+                if (!ok) {
+                    gpafail = true;
+                    if (typeof s.minGpa === 'number' && typeof s.minPercent === 'number') {
+                        failed.push(`Minimum GPA ${s.minGpa} or ${s.minPercent}% required`);
+                    } else if (typeof s.minGpa === 'number') {
+                        failed.push(`Minimum GPA ${s.minGpa} required`);
+                    } else {
+                        failed.push(`Minimum ${s.minPercent}% required`);
+                    }
+                } else {
+                    reasons.push('Academic criteria met');
+                }
+            }
+
+            // INCOME
+            if (typeof s.incomeLimit === 'number') {
+                if (typeof student.income !== 'number' || student.income > s.incomeLimit) {
+                    failed.push(`Income must be ≤ ₹${Number(s.incomeLimit).toLocaleString('en-IN')}`);
+                } else {
+                    reasons.push(`Income ≤ ₹${Number(s.incomeLimit).toLocaleString('en-IN')}`);
+                }
+            }
+
+            // CATEGORY
+            if (Array.isArray(s.category) && s.category.length) {
+                if (!s.category.includes(student.category)) {
+                    // if scholarship lists categories but student's category not included -> fail
+                    failed.push(`Eligible categories: ${s.category.join(', ')}`);
+                } else {
+                    reasons.push(`Category: ${student.category}`);
+                }
+            }
+
+            // GENDER
+            if (s.gender && s.gender !== 'Any') {
+                if (student.gender !== s.gender) {
+                    failed.push(`This scholarship is for ${s.gender} students`);
+                } else {
+                    reasons.push(`Gender criteria matched`);
+                }
+            }
+
+            // DISABILITY
+            if (s.disabled && s.disabled !== 'Any') {
+                if (student.disabled !== s.disabled) {
+                    failed.push(`Eligibility requires differently-abled status`);
+                } else {
+                    reasons.push(`Differently-abled criteria matched`);
+                }
+            }
+
+            // STATE (if scholarship has explicit states array)
+            if (s.stateSpecific && Array.isArray(s.states) && s.states.length) {
+                if (!s.states.includes(student.state) && student.state !== 'Any') {
+                    failed.push(`State of domicile must be: ${s.states.join(', ')}`);
+                } else {
+                    reasons.push(`State: ${student.state}`);
+                }
+            }
+
+            // Final
+            const eligible = failed.length === 0;
+            return { eligible, reasons, failed };
+        }
+
+        /* -------------------------
+           4) Aggregate check & suggestions
+           ------------------------- */
+        function evaluateAll(student) {
+            const eligible = [];
+            const notEligible = [];
+            const suggestionBuckets = { gpa: 0, income: 0, course: 0, category: 0, gender: 0, disabled: 0, state: 0 };
+
+            for (const s of SCHOLARSHIPS) {
+                const res = checkScholarship(student, s);
+                if (res.eligible) {
+                    eligible.push({ ...s, reasons: res.reasons });
+                } else {
+                    notEligible.push({ ...s, reasons: res.failed });
+                    // Collect common failure reasons (simple heuristics)
+                    const ftext = res.failed.join(' ').toLowerCase();
+                    if (ftext.includes('gpa') || ftext.includes('percent')) suggestionBuckets.gpa++;
+                    if (ftext.includes('income')) suggestionBuckets.income++;
+                    if (ftext.includes('course')) suggestionBuckets.course++;
+                    if (ftext.includes('category')) suggestionBuckets.category++;
+                    if (ftext.includes('female') || ftext.includes('gender')) suggestionBuckets.gender++;
+                    if (ftext.includes('differently-abled') || ftext.includes('disabled')) suggestionBuckets.disabled++;
+                    if (ftext.includes('state')) suggestionBuckets.state++;
+                }
+            }
+
+            // Build suggestions based on buckets
+            const suggestions = [];
+            if (suggestionBuckets.gpa > 0) {
+                suggestions.push('Improve your GPA/percentage where possible — many merit scholarships require high cutoffs (e.g., 75%+). Consider retaking optional papers or focusing on semester improvements.');
+            }
+            if (suggestionBuckets.income > 0) {
+                suggestions.push('If income is above means-tested caps, look for merit-only scholarships, private foundations, corporate scholarships, or scholarships without income limits.');
+            }
+            if (suggestionBuckets.course > 0) {
+                suggestions.push('Some scholarships are course-specific. If eligible in other ways, consider relevant certifications or applying to broader scholarships (Any course).');
+            }
+            if (suggestionBuckets.category > 0) {
+                suggestions.push('Several scholarships are for reserved categories (SC/ST/OBC). If you belong to one, ensure you provide valid documents during application.');
+            }
+            if (suggestionBuckets.gender > 0) {
+                suggestions.push('There are targeted scholarships for women (e.g., AICTE Pragati). Female students should prioritise such schemes.');
+            }
+            if (suggestionBuckets.disabled > 0) {
+                suggestions.push('Special scholarships exist for differently-abled students. Ensure disability certificates are ready to apply.');
+            }
+            if (suggestionBuckets.state > 0) {
+                suggestions.push('Check state-specific scholarships — many state governments run their own schemes (domicile-based).');
+            }
+            if (suggestions.length === 0) {
+                suggestions.push('Great — you match many common criteria. Apply early, keep documents ready, and customise application essays where required.');
+            }
+
+            return { eligible, notEligible, suggestions };
+        }
+
+        /* -------------------------
+           5) Render helpers
+           ------------------------- */
+        function makeCard(s, kind = 'eligible') {
+            const card = document.createElement('article');
+            card.className = 'sch-card p-4 rounded-lg bg-white border border-slate-200 shadow-sm';
+            card.dataset.name = s.name;
+            card.dataset.level = Array.isArray(s.level) ? s.level.join(',') : s.level;
+            card.dataset.amount = s.amount || '';
+            card.dataset.deadline = s.deadline || '';
+            card.dataset.reasons = (s.reasons || []).join('; ');
+
+            // build reasons HTML
+            const reasonsHtml = (s.reasons || []).map(r => `<li class="text-sm text-slate-600">${escapeHtml(r)}</li>`).join('');
+
+            card.innerHTML = `
+    <div class="flex justify-between items-start gap-3">
+      <div>
+        <div class="font-semibold">${escapeHtml(s.name)}</div>
+        <div class="text-xs text-slate-500 mt-1">${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • ${escapeHtml(s.course)} • ${escapeHtml(s.amount)}</div>
+        <div class="text-xs text-slate-400 mt-2">${escapeHtml(s.description)}</div>
+      </div>
+      <div class="text-right text-xs">
+        <div class="text-slate-600">${escapeHtml(s.deadline || 'N/A')}</div>
+        <a href="${s.source}" target="_blank" rel="noopener" class="text-sky-600 text-xs mt-2 inline-block">Source</a>
+      </div>
+    </div>
+    <div class="mt-3 ${kind === 'eligible' ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'} p-3 rounded-md border">
+      <div class="text-sm font-medium">${kind === 'eligible' ? 'Eligible — reasons:' : 'Not eligible — reasons:'}</div>
+      <ul class="mt-2 list-disc list-inside">
+        ${reasonsHtml}
+      </ul>
+    </div>
+  `;
+            return card;
+        }
+
+        /* simple escape to avoid accidental HTML injection in seeds */
+        function escapeHtml(s) { if (!s) return ''; return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'); }
+
+        /* Render results into UI */
+        function renderResults({ eligible, notEligible, suggestions }) {
+            eligibleList.innerHTML = '';
+            notEligibleList.innerHTML = '';
+            suggestionsList.innerHTML = '';
+
+            eligible.forEach(s => eligibleList.appendChild(makeCard(s, 'eligible')));
+            notEligible.forEach(s => notEligibleList.appendChild(makeCard(s, 'notEligible')));
+            suggestions.forEach(t => {
+                const p = document.createElement('p');
+                p.className = 'text-sm text-slate-700';
+                p.textContent = '• ' + t;
+                suggestionsList.appendChild(p);
+            });
+
+            totalCount.textContent = SCHOLARSHIPS.length;
+        }
+
+        /* -------------------------
+           6) Wiring: form submit & filters
+           ------------------------- */
+        function getFormProfile() {
+            const fd = new FormData(form);
+            return {
+                name: fd.get('name') || '',
+                email: fd.get('email') || '',
+                age: Number(fd.get('age') || 0),
+                gpa: fd.get('gpa') ? Number(fd.get('gpa')) : null,
+                percent: fd.get('percent') ? Number(fd.get('percent')) : null,
+                level: fd.get('level'),
+                course: fd.get('course') || '',
+                income: Number(fd.get('income') || 0),
+                category: fd.get('category') || 'General',
+                gender: fd.get('gender') || 'Any',
+                disabled: fd.get('disabled') || 'No',
+                state: fd.get('state') || 'Any'
+            };
+        }
+
+        /* Show loader while "working" */
+        function setLoading(on = true) {
+            loader.classList.toggle('hidden', !on);
+            if (on) {
+                eligibleList.innerHTML = '';
+                notEligibleList.innerHTML = '';
+                suggestionsList.innerHTML = '';
+                formMsg.textContent = '';
+                checkBtn.disabled = true;
+            } else {
+                checkBtn.disabled = false;
+            }
+        }
+
+        /* Apply search/filters to arrays (local filtering for UI) */
+        function applyFrontendFilters(arr) {
+            const q = (searchInput.value || '').toLowerCase().trim();
+            const lvl = filterLevel.value;
+            const course = filterCourse.value;
+            const sort = sortBy.value;
+            const eligOnly = eligibleOnly.checked;
+
+            let filtered = arr.filter(s => {
+                // search
+                if (q) {
+                    const hay = (s.name + ' ' + s.description + ' ' + s.course + ' ' + (s.level.join ? s.level.join(' ') : s.level)).toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                // level filter
+                if (lvl !== 'Any') {
+                    const levels = Array.isArray(s.level) ? s.level : [s.level];
+                    if (!levels.includes(lvl)) return false;
+                }
+                // course filter
+                if (course !== 'Any' && s.course !== 'Any') {
+                    if (!s.course.toLowerCase().includes(course.toLowerCase())) return false;
+                }
+                return true;
+            });
+
+            // sort
+            if (sort === 'amountDesc') {
+                filtered.sort((a, b) => amountNumeric(b.amount) - amountNumeric(a.amount));
+            } else if (sort === 'deadlineSoon') {
+                filtered.sort((a, b) => {
+                    const da = a.deadline ? new Date(a.deadline).getTime() : 1e18;
+                    const db = b.deadline ? new Date(b.deadline).getTime() : 1e18;
+                    return da - db;
+                });
+            }
+
+            return filtered;
+        }
+
+        /* main check flow */
+        async function handleCheck(e) {
+            if (e) e.preventDefault();
+            setLoading(true);
+
+            // small delay so spinner shows nicely
+            await new Promise(r => setTimeout(r, 350));
+
+            const profile = getFormProfile();
+
+            // Basic validation
+            if (!profile.name || !profile.level || !profile.course || !profile.income) {
+                formMsg.textContent = 'Please fill required fields (name, level, course, income).';
+                setLoading(false);
+                return;
+            }
+
+            // Save
+            saveProfile(profile);
+
+            // Evaluate locally (these are client-side rules)
+            const { eligible, notEligible, suggestions } = evaluateAll(profile);
+
+            // If "eligible only" is toggled, hide notEligible results afterwards
+            // But we still compute all for suggestions
+            const filteredEligible = applyFrontendFilters(eligible);
+            const filteredNotEligible = applyFrontendFilters(notEligible);
+
+            renderResults({ eligible: filteredEligible, notEligible: filteredNotEligible, suggestions });
+
+            // Optionally, when eligibleOnly is true, hide notEligibleList
+            document.getElementById('notEligibleList').parentElement.style.display = eligibleOnly.checked ? 'none' : 'block';
+
+            setLoading(false);
+        }
+
+        /* load saved profile into form */
+        function prefill() {
+            const p = loadProfile();
+            if (!p) return;
+            form.elements['name'].value = p.name || '';
+            form.elements['email'].value = p.email || '';
+            form.elements['age'].value = p.age || '';
+            if (p.gpa !== null) form.elements['gpa'].value = p.gpa;
+            if (p.percent !== null) form.elements['percent'].value = p.percent;
+            form.elements['level'].value = p.level || 'UG';
+            form.elements['course'].value = p.course || '';
+            form.elements['income'].value = p.income || '';
+            form.elements['category'].value = p.category || 'General';
+            form.elements['gender'].value = p.gender || 'Any';
+            form.elements['disabled'].value = p.disabled || 'No';
+            form.elements['state'].value = p.state || 'Any';
+        }
+
+        /* initial rendering and events */
+        form.addEventListener('submit', handleCheck);
+        resetBtn.addEventListener('click', () => {
+            form.reset();
+            localStorage.removeItem(LAST_PROFILE_KEY);
+            eligibleList.innerHTML = ''; notEligibleList.innerHTML = ''; suggestionsList.innerHTML = '';
+            totalCount.textContent = SCHOLARSHIPS.length;
+        });
+        searchInput.addEventListener('input', () => handleCheck());
+        filterLevel.addEventListener('change', () => handleCheck());
+        filterCourse.addEventListener('change', () => handleCheck());
+        sortBy.addEventListener('change', () => handleCheck());
+        eligibleOnly.addEventListener('change', () => handleCheck());
+
+        /* populate total and initial catalogue */
+        totalCount.textContent = SCHOLARSHIPS.length;
+        prefill();
+
+        /* On page load, if there is a saved profile, run evaluation automatically */
+
+
+    </script>
+    <script src="./app.js"></script>
+</body>
+
+</html>
