@@ -611,10 +611,25 @@ function checkScholarship(student, s) {
     }
 
     if (Array.isArray(s.category) && s.category.length) {
-        if (!s.category.includes(student.category)) {
+        // Handle special cases
+        const studentCat = student.category;
+        let categoryMatch = false;
+        
+        if (s.category.includes('General') && studentCat === 'General') {
+            categoryMatch = true;
+        } else if (s.category.includes(studentCat)) {
+            categoryMatch = true;
+        } else if (s.category.includes('Minorities') && ['Muslim', 'Christian', 'Sikh', 'Buddhist', 'Jain', 'Parsi'].includes(studentCat)) {
+            categoryMatch = true;
+        } else if (s.category.length === 5 && s.category.includes('General') && s.category.includes('OBC') && s.category.includes('SC') && s.category.includes('ST') && s.category.includes('EWS')) {
+            // This means "All categories" are eligible
+            categoryMatch = true;
+        }
+        
+        if (!categoryMatch) {
             failed.push(`Eligible categories: ${s.category.join(', ')}`);
         } else {
-            reasons.push(`Category: ${student.category}`);
+            reasons.push(`Category: ${studentCat}`);
         }
     }
 
@@ -878,6 +893,90 @@ filterLevel.addEventListener('change', () => handleCheck());
 filterCourse.addEventListener('change', () => handleCheck());
 sortBy.addEventListener('change', () => handleCheck());
 eligibleOnly.addEventListener('change', () => handleCheck());
+
+// Convert hardcoded scholarships to proper format
+function initializeScholarships() {
+    SCHOLARSHIPS = scholarships.map(s => {
+        // Map Excel format to expected format
+        const levelMapping = {
+            'Class 11–PG': ['School', 'UG', 'PG'],
+            'Class 11–12': ['School'],
+            'UG/PG': ['UG', 'PG'],
+            'UG': ['UG'],
+            'PG': ['PG'],
+            'PhD': ['PhD'],
+            'Diploma/UG': ['UG'],
+            'UG/PG (Professional)': ['UG', 'PG'],
+            'UG/PG (Technical)': ['UG', 'PG'],
+            'School (5th–8th)': ['School'],
+            'School (5th–7th)': ['School'],
+            'Diploma/UG': ['UG']
+        };
+        
+        const categoryMapping = {
+            'SC': ['SC'],
+            'ST': ['ST'],
+            'OBC': ['OBC'],
+            'VJNT': ['VJNT'],
+            'VJNT, SBC': ['VJNT', 'SBC'],
+            'SBC': ['SBC'],
+            'EBC': ['EWS'],
+            'All': ['General', 'OBC', 'SC', 'ST', 'EWS'],
+            'Minorities': ['Minorities'],
+            'Minority (Girls)': ['Minorities'],
+            'Children of Ex-Servicemen': ['General'],
+            'Children of Freedom Fighters': ['General']
+        };
+        
+        const courseMapping = {
+            'All': 'Any',
+            'All Courses': 'Any',
+            'All Streams': 'Any',
+            'Professional Courses': 'Engineering',
+            'Engineering/Technical': 'Engineering',
+            'Vocational': 'Engineering',
+            'Science': 'Science',
+            'Research': 'Science'
+        };
+        
+        const level = levelMapping[s['Educational Level']] || ['Any'];
+        const category = categoryMapping[s['Eligible Category']] || ['General'];
+        const course = courseMapping[s['Course (Engineering/Medicine/etc)']] || s['Course (Engineering/Medicine/etc)'] || 'Any';
+        
+        // Determine gender
+        let gender = 'Any';
+        if (s['Gender Specific'] === 'Girls Only') {
+            gender = 'Female';
+        } else if (s['Gender Specific'] === 'Both') {
+            gender = 'Any';
+        }
+        
+        // Determine disability eligibility
+        const disabled = s['PWD Eligible'] === 'Yes' ? 'Yes' : 'Any';
+        
+        return {
+            id: s['Scholarship Name'].toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60),
+            name: s['Scholarship Name'],
+            level: level,
+            course: course,
+            minGpa: null, // Not specified in current data
+            minPercent: null, // Not specified in current data
+            incomeLimit: null, // Not specified in current data
+            category: category,
+            gender: gender,
+            disabled: disabled,
+            stateSpecific: false, // Can be updated based on scholarship
+            states: undefined,
+            amount: s['Benefits'] || '',
+            deadline: '', // Not specified in current data
+            description: s['Information'] || '',
+            source: s['Official Link'] || ''
+        };
+    });
+}
+
+// Initialize scholarships on load
+initializeScholarships();
 
 totalCount.textContent = SCHOLARSHIPS.length;
 prefill();
