@@ -457,7 +457,26 @@ let scholarships = [
 /* -------------------------
    2) Helper / UI wiring
    ------------------------- */
-let SCHOLARSHIPS = [];
+// Initialize SCHOLARSHIPS with the seed data
+let SCHOLARSHIPS = scholarships.map((s, index) => ({
+    id: `sch_${index}`,
+    name: s['Scholarship Name'],
+    department: s['Department/Body'],
+    level: s['Educational Level'].split(/[,–/-]/).map(l => l.trim()),
+    category: s['Eligible Category'] ? s['Eligible Category'].split(/[,/&]/).map(c => c.trim()) : ['All'],
+    gender: s['Gender Specific'] === 'Girls Only' ? 'Female' : s['Gender Specific'] === 'Both' ? 'Any' : s['Gender Specific'],
+    disabled: s['PWD Eligible'] === 'Yes' ? 'Yes' : 'Any',
+    course: s['Course (Engineering/Medicine/etc)'] || 'Any',
+    description: s['Benefits'] || s['Information'] || 'Scholarship details not specified',
+    amount: s['Benefits']?.match(/₹[\d,]+/) ? s['Benefits'].match(/₹[\d,]+/)[0] : 'Amount varies',
+    source: s['Official Link'] || '#',
+    deadline: 'Check official website',
+    stateSpecific: false,
+    states: [],
+    incomeLimit: null,
+    minGpa: null,
+    minPercent: null
+}));
 const form = document.getElementById('studentForm');
 const checkBtn = document.getElementById('checkBtn');
 const resetBtn = document.getElementById('resetBtn');
@@ -473,12 +492,8 @@ const filterAmount = document.getElementById('filterAmount');
 const sortBy = document.getElementById('sortBy');
 const eligibleOnly = document.getElementById('eligibleOnly');
 const catalogue = document.getElementById('catalogue');
-const downloadSeedBtn = document.getElementById('downloadSeedBtn');
-const downloadCSVBtn = document.getElementById('downloadCSVBtn');
 const downloadPDFBtn = document.getElementById('downloadPDFBtn');
 const formMsg = document.getElementById('formMsg');
-const xlsxFileInput = document.getElementById('xlsxFile');
-const loadDefaultXlsxBtn = document.getElementById('loadDefaultXlsxBtn');
 const clearFiltersBtn = document.getElementById('clearFilters');
 const scholarshipStats = document.getElementById('scholarshipStats');
 const favoritesSection = document.getElementById('favoritesSection');
@@ -587,16 +602,6 @@ function amountNumeric(amountStr) {
     return Math.max(...nums);
 }
 
-/* Download seed JSON */
-if (downloadSeedBtn) downloadSeedBtn.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(SCHOLARSHIPS, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'scholarships_seed_2025_india.json';
-    a.click();
-    URL.revokeObjectURL(url);
-});
 
 /* Export eligible list as PDF */
 if (downloadPDFBtn) downloadPDFBtn.addEventListener('click', () => {
@@ -660,24 +665,6 @@ if (downloadPDFBtn) downloadPDFBtn.addEventListener('click', () => {
     newWindow.document.close();
 });
 
-/* Export eligible list as CSV (download) */
-if (downloadCSVBtn) downloadCSVBtn.addEventListener('click', () => {
-    const rows = Array.from(eligibleList.querySelectorAll('.sch-card')).map(card => {
-        return {
-            name: card.dataset.name,
-            level: card.dataset.level,
-            amount: card.dataset.amount,
-            deadline: card.dataset.deadline,
-            reasons: card.dataset.reasons
-        };
-    });
-    if (rows.length === 0) { alert('No eligible scholarships to export.'); return; }
-    const header = 'Name,Level,Amount,Deadline,Reasons\n';
-    const csv = header + rows.map(r => `"${r.name}","${r.level}","${r.amount}","${r.deadline}","${String(r.reasons || '').replace(/"/g, '""')}"`).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'eligible_scholarships.csv'; a.click(); URL.revokeObjectURL(url);
-});
 
 /* Render scholarship statistics */
 function renderScholarshipStats() {
@@ -716,21 +703,25 @@ function renderScholarshipStats() {
     });
     
     scholarshipStats.innerHTML = `
-        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
-            <div class="text-2xl font-bold text-purple-600">${stats.total}</div>
-            <div class="text-sm text-gray-600">Total Scholarships</div>
+        <div class="stat-card-premium rounded-2xl p-6 text-center group cursor-pointer">
+            <div class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">${stats.total}</div>
+            <div class="text-slate-600 font-medium text-sm uppercase tracking-wide">Total Scholarships</div>
+            <div class="mt-2 text-xs text-slate-500">Available Nationwide</div>
         </div>
-        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
-            <div class="text-2xl font-bold text-blue-600">${stats.byLevel['UG'] || 0}</div>
-            <div class="text-sm text-gray-600">UG Programs</div>
+        <div class="stat-card-premium rounded-2xl p-6 text-center group cursor-pointer">
+            <div class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">${stats.byLevel['UG'] || 0}</div>
+            <div class="text-slate-600 font-medium text-sm uppercase tracking-wide">UG Programs</div>
+            <div class="mt-2 text-xs text-slate-500">Undergraduate Level</div>
         </div>
-        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
-            <div class="text-2xl font-bold text-green-600">${stats.byLevel['PG'] || 0}</div>
-            <div class="text-sm text-gray-600">PG Programs</div>
+        <div class="stat-card-premium rounded-2xl p-6 text-center group cursor-pointer">
+            <div class="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">${stats.byLevel['PG'] || 0}</div>
+            <div class="text-slate-600 font-medium text-sm uppercase tracking-wide">PG Programs</div>
+            <div class="mt-2 text-xs text-slate-500">Postgraduate Level</div>
         </div>
-        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
-            <div class="text-2xl font-bold text-pink-600">${stats.byGender['Female'] || 0}</div>
-            <div class="text-sm text-gray-600">Women-Only</div>
+        <div class="stat-card-premium rounded-2xl p-6 text-center group cursor-pointer">
+            <div class="text-4xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent mb-2">${stats.byGender['Female'] || 0}</div>
+            <div class="text-slate-600 font-medium text-sm uppercase tracking-wide">Women-Only</div>
+            <div class="mt-2 text-xs text-slate-500">Gender Specific</div>
         </div>
     `;
 }
