@@ -469,19 +469,33 @@ const totalCount = document.getElementById('totalCount');
 const searchInput = document.getElementById('searchInput');
 const filterLevel = document.getElementById('filterLevel');
 const filterCourse = document.getElementById('filterCourse');
+const filterAmount = document.getElementById('filterAmount');
 const sortBy = document.getElementById('sortBy');
 const eligibleOnly = document.getElementById('eligibleOnly');
 const catalogue = document.getElementById('catalogue');
 const downloadSeedBtn = document.getElementById('downloadSeedBtn');
 const downloadCSVBtn = document.getElementById('downloadCSVBtn');
+const downloadPDFBtn = document.getElementById('downloadPDFBtn');
 const formMsg = document.getElementById('formMsg');
 const xlsxFileInput = document.getElementById('xlsxFile');
 const loadDefaultXlsxBtn = document.getElementById('loadDefaultXlsxBtn');
-const quickTestBtn = document.getElementById('quickTestBtn');
 const clearFiltersBtn = document.getElementById('clearFilters');
+const scholarshipStats = document.getElementById('scholarshipStats');
+const favoritesSection = document.getElementById('favoritesSection');
+const favoritesList = document.getElementById('favoritesList');
+const clearFavoritesBtn = document.getElementById('clearFavoritesBtn');
+const catalogueCount = document.getElementById('catalogueCount');
+const compareSelectedBtn = document.getElementById('compareSelectedBtn');
+const compareCount = document.getElementById('compareCount');
+const comparisonModal = document.getElementById('comparisonModal');
+const closeComparisonBtn = document.getElementById('closeComparisonBtn');
+const comparisonContent = document.getElementById('comparisonContent');
 
 /* Persist last profile to localStorage */
 const LAST_PROFILE_KEY = 'sf_last_profile';
+const FAVORITES_KEY = 'sf_favorites';
+const COMPARISON_KEY = 'sf_comparison';
+
 function saveProfile(profile) { localStorage.setItem(LAST_PROFILE_KEY, JSON.stringify(profile)); }
 function loadProfile() {
     try {
@@ -489,6 +503,80 @@ function loadProfile() {
         if (!raw) return null;
         return JSON.parse(raw);
     } catch (e) { return null; }
+}
+
+/* Favorites management */
+function getFavorites() {
+    try {
+        const raw = localStorage.getItem(FAVORITES_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+}
+
+function saveFavorites(favorites) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+}
+
+function addToFavorites(scholarshipId) {
+    const favorites = getFavorites();
+    if (!favorites.includes(scholarshipId)) {
+        favorites.push(scholarshipId);
+        saveFavorites(favorites);
+        renderFavorites();
+        return true;
+    }
+    return false;
+}
+
+function removeFromFavorites(scholarshipId) {
+    const favorites = getFavorites();
+    const index = favorites.indexOf(scholarshipId);
+    if (index > -1) {
+        favorites.splice(index, 1);
+        saveFavorites(favorites);
+        renderFavorites();
+        return true;
+    }
+    return false;
+}
+
+/* Comparison management */
+let comparisonList = [];
+
+function addToComparison(scholarshipId) {
+    if (comparisonList.length < 3 && !comparisonList.includes(scholarshipId)) {
+        comparisonList.push(scholarshipId);
+        updateComparisonUI();
+        return true;
+    }
+    return false;
+}
+
+function removeFromComparison(scholarshipId) {
+    const index = comparisonList.indexOf(scholarshipId);
+    if (index > -1) {
+        comparisonList.splice(index, 1);
+        updateComparisonUI();
+        return true;
+    }
+    return false;
+}
+
+function clearComparison() {
+    comparisonList = [];
+    updateComparisonUI();
+}
+
+function updateComparisonUI() {
+    if (compareCount) compareCount.textContent = comparisonList.length;
+    if (compareSelectedBtn) {
+        compareSelectedBtn.disabled = comparisonList.length < 2;
+    }
+    
+    // Update checkboxes in catalogue
+    document.querySelectorAll('.compare-checkbox').forEach(checkbox => {
+        checkbox.checked = comparisonList.includes(checkbox.value);
+    });
 }
 
 /* Format amount for sorting (try to extract numbers) */
@@ -510,6 +598,68 @@ if (downloadSeedBtn) downloadSeedBtn.addEventListener('click', () => {
     URL.revokeObjectURL(url);
 });
 
+/* Export eligible list as PDF */
+if (downloadPDFBtn) downloadPDFBtn.addEventListener('click', () => {
+    const rows = Array.from(eligibleList.querySelectorAll('.sch-card')).map(card => ({
+        name: card.dataset.name,
+        level: card.dataset.level,
+        amount: card.dataset.amount,
+        deadline: card.dataset.deadline,
+        reasons: card.dataset.reasons
+    }));
+    
+    if (rows.length === 0) {
+        alert('No eligible scholarships to export.');
+        return;
+    }
+    
+    // Create a simple HTML page for printing to PDF
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Eligible Scholarships Report</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.4; }
+                h1 { color: #0b4c86; border-bottom: 3px solid #ff6f00; padding-bottom: 10px; }
+                .scholarship { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+                .name { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 8px; }
+                .details { color: #666; font-size: 14px; margin-bottom: 8px; }
+                .reasons { background: #f8f9fa; padding: 10px; border-left: 4px solid #28a745; font-size: 13px; }
+                .date { text-align: right; color: #888; font-size: 12px; }
+                @media print { .no-print { display: none !important; } }
+            </style>
+        </head>
+        <body>
+            <h1>Eligible Scholarships Report</h1>
+            <p class="date">Generated on: ${new Date().toLocaleDateString('en-IN', { 
+                day: 'numeric', month: 'long', year: 'numeric' 
+            })}</p>
+            <hr>
+            ${rows.map(r => `
+                <div class="scholarship">
+                    <div class="name">${escapeHtml(r.name)}</div>
+                    <div class="details">
+                        <strong>Level:</strong> ${escapeHtml(r.level)} | 
+                        <strong>Amount:</strong> ${escapeHtml(r.amount || 'Not specified')} | 
+                        <strong>Deadline:</strong> ${escapeHtml(r.deadline || 'Not specified')}
+                    </div>
+                    ${r.reasons ? `<div class="reasons"><strong>Eligibility Reasons:</strong><br>${escapeHtml(r.reasons)}</div>` : ''}
+                </div>
+            `).join('')}
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+                <button onclick="window.print()" style="padding: 10px 20px; background: #0b4c86; color: white; border: none; border-radius: 5px; cursor: pointer;">Print/Save as PDF</button>
+                <button onclick="window.close()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">Close</button>
+            </div>
+        </body>
+        </html>
+    `;
+    
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(htmlContent);
+    newWindow.document.close();
+});
+
 /* Export eligible list as CSV (download) */
 if (downloadCSVBtn) downloadCSVBtn.addEventListener('click', () => {
     const rows = Array.from(eligibleList.querySelectorAll('.sch-card')).map(card => {
@@ -529,24 +679,152 @@ if (downloadCSVBtn) downloadCSVBtn.addEventListener('click', () => {
     const a = document.createElement('a'); a.href = url; a.download = 'eligible_scholarships.csv'; a.click(); URL.revokeObjectURL(url);
 });
 
-/* Render catalogue listing (compact) */
+/* Render scholarship statistics */
+function renderScholarshipStats() {
+    if (!scholarshipStats) return;
+    
+    const stats = {
+        total: SCHOLARSHIPS.length,
+        byLevel: {},
+        byCategory: {},
+        byGender: { 'Any': 0, 'Female': 0 },
+        byDisability: { 'Any': 0, 'Yes': 0 }
+    };
+    
+    SCHOLARSHIPS.forEach(s => {
+        // Count by level
+        const levels = Array.isArray(s.level) ? s.level : [s.level];
+        levels.forEach(level => {
+            stats.byLevel[level] = (stats.byLevel[level] || 0) + 1;
+        });
+        
+        // Count by category
+        const categories = Array.isArray(s.category) ? s.category : [s.category];
+        categories.forEach(cat => {
+            if (cat && cat !== 'undefined') {
+                stats.byCategory[cat] = (stats.byCategory[cat] || 0) + 1;
+            }
+        });
+        
+        // Count by gender
+        if (s.gender === 'Female') stats.byGender.Female++;
+        else stats.byGender.Any++;
+        
+        // Count by disability
+        if (s.disabled === 'Yes') stats.byDisability.Yes++;
+        else stats.byDisability.Any++;
+    });
+    
+    scholarshipStats.innerHTML = `
+        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-purple-600">${stats.total}</div>
+            <div class="text-sm text-gray-600">Total Scholarships</div>
+        </div>
+        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-blue-600">${stats.byLevel['UG'] || 0}</div>
+            <div class="text-sm text-gray-600">UG Programs</div>
+        </div>
+        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-green-600">${stats.byLevel['PG'] || 0}</div>
+            <div class="text-sm text-gray-600">PG Programs</div>
+        </div>
+        <div class="bg-white/80 backdrop-blur-sm rounded-lg p-4 text-center">
+            <div class="text-2xl font-bold text-pink-600">${stats.byGender['Female'] || 0}</div>
+            <div class="text-sm text-gray-600">Women-Only</div>
+        </div>
+    `;
+}
+
+/* Render favorites */
+function renderFavorites() {
+    if (!favoritesList || !favoritesSection) return;
+    
+    const favorites = getFavorites();
+    const favoriteScholarships = SCHOLARSHIPS.filter(s => favorites.includes(s.id));
+    
+    if (favoriteScholarships.length === 0) {
+        favoritesSection.classList.add('hidden');
+        return;
+    }
+    
+    favoritesSection.classList.remove('hidden');
+    favoritesList.innerHTML = '';
+    
+    favoriteScholarships.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-yellow-200 hover:shadow-md transition-shadow';
+        el.innerHTML = `
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <h4 class="font-semibold text-gray-800">${escapeHtml(s.name)}</h4>
+                    <p class="text-sm text-gray-600 mt-1">${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • ${escapeHtml(s.course)}</p>
+                    <p class="text-xs text-gray-500 mt-2 line-clamp-2">${escapeHtml(s.description)}</p>
+                </div>
+                <button onclick="removeFromFavorites('${s.id}')" class="text-red-500 hover:text-red-700 ml-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                </button>
+            </div>
+        `;
+        favoritesList.appendChild(el);
+    });
+}
+
+/* Render catalogue listing (enhanced) */
 function renderCatalogue() {
     if (!catalogue) return;
     catalogue.innerHTML = '';
+    
+    if (catalogueCount) catalogueCount.textContent = SCHOLARSHIPS.length;
+    
+    const favorites = getFavorites();
+    
     SCHOLARSHIPS.forEach(s => {
         const el = document.createElement('div');
-        el.className = 'p-3 rounded-md bg-white border border-slate-200 flex justify-between items-start';
+        el.className = 'bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-slate-200 hover:shadow-lg transition-all duration-200';
+        
+        const isFavorite = favorites.includes(s.id);
+        const isInComparison = comparisonList.includes(s.id);
+        
         el.innerHTML = `
-      <div>
-        <div class="font-semibold">${escapeHtml(s.name)}</div>
-        <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • ${escapeHtml(s.course)} • ${escapeHtml(s.amount)}</div>
-        <div class="text-xs text-slate-400 mt-2">${escapeHtml(s.description)}</div>
-      </div>
-      <div class="text-xs text-right">
-        <div class="text-slate-600">${escapeHtml(s.deadline ?? 'N/A')}</div>
-        <a href="${s.source}" target="_blank" rel="noopener" class="text-sky-600 text-xs mt-1 inline-block">Source</a>
-      </div>
-    `;
+            <div class="flex justify-between items-start mb-3">
+                <div class="flex items-start gap-3 flex-1">
+                    <input type="checkbox" class="compare-checkbox mt-1" value="${s.id}" 
+                           ${isInComparison ? 'checked' : ''}
+                           onchange="toggleComparison('${s.id}', this.checked)">
+                    <div class="flex-1">
+                        <h4 class="font-semibold text-gray-800 leading-tight">${escapeHtml(s.name)}</h4>
+                        <p class="text-sm text-gray-600 mt-1">
+                            ${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • 
+                            ${escapeHtml(s.course)} • 
+                            ${escapeHtml(s.amount || 'Amount not specified')}
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleFavorite('${s.id}')" 
+                        class="${isFavorite ? 'text-yellow-500' : 'text-gray-400'} hover:text-yellow-500 transition-colors">
+                    <svg class="w-5 h-5" fill="${isFavorite ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <p class="text-xs text-gray-500 mb-3 leading-relaxed">${escapeHtml(s.description)}</p>
+            
+            <div class="flex justify-between items-center">
+                <div class="text-xs text-gray-600">
+                    Deadline: ${escapeHtml(s.deadline || 'Not specified')}
+                </div>
+                <a href="${s.source}" target="_blank" rel="noopener" 
+                   class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition-colors duration-200 inline-flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                    </svg>
+                    Apply
+                </a>
+            </div>
+        `;
         catalogue.appendChild(el);
     });
 }
@@ -727,11 +1005,20 @@ function makeCard(s, kind = 'eligible') {
     card.dataset.reasons = (s.reasons || []).join('; ');
 
     const reasonsHtml = (s.reasons || []).map(r => `<li class="text-sm text-slate-600">${escapeHtml(r)}</li>`).join('');
+    const favorites = getFavorites();
+    const isFavorite = favorites.includes(s.id);
 
     card.innerHTML = `
     <div class="flex justify-between items-start gap-3">
       <div class="flex-1">
-        <div class="font-semibold">${escapeHtml(s.name)}</div>
+        <div class="flex items-start gap-2">
+          <div class="font-semibold flex-1">${escapeHtml(s.name)}</div>
+          <button onclick="toggleFavorite('${s.id}')" class="${isFavorite ? 'text-yellow-500' : 'text-gray-400'} hover:text-yellow-500 transition-colors">
+            <svg class="w-4 h-4" fill="${isFavorite ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+            </svg>
+          </button>
+        </div>
         <div class="text-xs text-slate-500 mt-1">${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • ${escapeHtml(s.course)} • ${escapeHtml(s.amount)}</div>
         <div class="text-xs text-slate-400 mt-2">${escapeHtml(s.description)}</div>
       </div>
@@ -888,6 +1175,7 @@ function applyFrontendFilters(arr) {
     const q = (searchInput.value || '').toLowerCase().trim();
     const lvl = filterLevel.value;
     const course = filterCourse.value;
+    const amount = filterAmount ? filterAmount.value : 'Any';
     const sort = sortBy.value;
 
     let filtered = arr.filter(s => {
@@ -903,6 +1191,12 @@ function applyFrontendFilters(arr) {
             const schCourse = String(s.course).toLowerCase();
             const c = course.toLowerCase();
             if (!(schCourse.includes(c) || c.includes(schCourse))) return false;
+        }
+        if (amount !== 'Any') {
+            const amountNum = amountNumeric(s.amount);
+            if (amount === '0-50000' && amountNum > 50000) return false;
+            if (amount === '50000-100000' && (amountNum < 50000 || amountNum > 100000)) return false;
+            if (amount === '100000+' && amountNum < 100000) return false;
         }
         return true;
     });
@@ -974,19 +1268,105 @@ resetBtn.addEventListener('click', () => {
 searchInput.addEventListener('input', () => handleCheck());
 filterLevel.addEventListener('change', () => handleCheck());
 filterCourse.addEventListener('change', () => handleCheck());
+if (filterAmount) filterAmount.addEventListener('change', () => handleCheck());
 sortBy.addEventListener('change', () => handleCheck());
 eligibleOnly.addEventListener('change', () => handleCheck());
 
-// Floating button functionality
-if (quickTestBtn) {
-    quickTestBtn.addEventListener('click', () => {
-        // Scroll to form and trigger focus
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => {
-            const firstInput = form.querySelector('input[name="name"]');
-            if (firstInput) firstInput.focus();
-        }, 500);
+// Global functions for inline event handlers
+window.toggleFavorite = function(scholarshipId) {
+    const favorites = getFavorites();
+    if (favorites.includes(scholarshipId)) {
+        removeFromFavorites(scholarshipId);
+    } else {
+        addToFavorites(scholarshipId);
+    }
+    renderCatalogue(); // Re-render to update star icons
+};
+
+window.toggleComparison = function(scholarshipId, checked) {
+    if (checked) {
+        if (comparisonList.length >= 3) {
+            alert('You can only compare up to 3 scholarships at once.');
+            event.target.checked = false;
+            return;
+        }
+        addToComparison(scholarshipId);
+    } else {
+        removeFromComparison(scholarshipId);
+    }
+};
+
+// Comparison modal functionality
+function showComparison() {
+    if (comparisonList.length < 2) {
+        alert('Please select at least 2 scholarships to compare.');
+        return;
+    }
+    
+    const scholarshipsToCompare = SCHOLARSHIPS.filter(s => comparisonList.includes(s.id));
+    
+    let comparisonHTML = '<div class="overflow-x-auto"><table class="w-full border-collapse">';
+    
+    // Header row
+    comparisonHTML += '<thead><tr class="bg-gray-50"><th class="p-3 text-left border">Criteria</th>';
+    scholarshipsToCompare.forEach(s => {
+        comparisonHTML += `<th class="p-3 text-left border max-w-xs">${escapeHtml(s.name)}</th>`;
     });
+    comparisonHTML += '</tr></thead><tbody>';
+    
+    // Comparison rows
+    const comparisonCriteria = [
+        { label: 'Education Level', key: 'level', format: (v) => Array.isArray(v) ? v.join(', ') : v },
+        { label: 'Course/Stream', key: 'course' },
+        { label: 'Benefits/Amount', key: 'amount' },
+        { label: 'Category Eligibility', key: 'category', format: (v) => Array.isArray(v) ? v.join(', ') : v },
+        { label: 'Gender Requirement', key: 'gender' },
+        { label: 'PWD Eligible', key: 'disabled' },
+        { label: 'Income Limit', key: 'incomeLimit', format: (v) => v ? `₹${Number(v).toLocaleString('en-IN')}` : 'Not specified' },
+        { label: 'Min GPA/Percentage', key: 'minGpa', format: (v, s) => {
+            if (v) return `${v} GPA`;
+            if (s.minPercent) return `${s.minPercent}%`;
+            return 'Not specified';
+        }},
+        { label: 'Deadline', key: 'deadline', format: (v) => v || 'Not specified' },
+        { label: 'Description', key: 'description' }
+    ];
+    
+    comparisonCriteria.forEach(criteria => {
+        comparisonHTML += `<tr><td class="p-3 border font-medium bg-gray-50">${criteria.label}</td>`;
+        scholarshipsToCompare.forEach(s => {
+            let value = s[criteria.key];
+            if (criteria.format) {
+                value = criteria.format(value, s);
+            }
+            comparisonHTML += `<td class="p-3 border">${escapeHtml(String(value || 'Not specified'))}</td>`;
+        });
+        comparisonHTML += '</tr>';
+    });
+    
+    comparisonHTML += '</tbody></table></div>';
+    
+    // Add action buttons
+    comparisonHTML += '<div class="mt-6 flex justify-center gap-4">';
+    scholarshipsToCompare.forEach(s => {
+        comparisonHTML += `
+            <a href="${s.source}" target="_blank" rel="noopener" 
+               class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200 inline-flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                Apply to ${escapeHtml(s.name.length > 20 ? s.name.substring(0, 20) + '...' : s.name)}
+            </a>
+        `;
+    });
+    comparisonHTML += '</div>';
+    
+    comparisonContent.innerHTML = comparisonHTML;
+    comparisonModal.classList.remove('hidden');
+}
+
+function hideComparison() {
+    comparisonModal.classList.add('hidden');
 }
 
 // Clear all filters functionality
@@ -996,11 +1376,40 @@ if (clearFiltersBtn) {
         searchInput.value = '';
         filterLevel.value = 'Any';
         filterCourse.value = 'Any';
+        if (filterAmount) filterAmount.value = 'Any';
         sortBy.value = 'relevance';
         eligibleOnly.checked = false;
         
         // Trigger handleCheck to refresh results
         handleCheck();
+    });
+}
+
+// Event listeners for new features
+if (clearFavoritesBtn) {
+    clearFavoritesBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to clear all bookmarked scholarships?')) {
+            saveFavorites([]);
+renderCatalogue();
+renderScholarshipStats();
+        }
+    });
+}
+
+if (compareSelectedBtn) {
+    compareSelectedBtn.addEventListener('click', showComparison);
+}
+
+if (closeComparisonBtn) {
+    closeComparisonBtn.addEventListener('click', hideComparison);
+}
+
+// Close comparison modal when clicking outside
+if (comparisonModal) {
+    comparisonModal.addEventListener('click', (e) => {
+        if (e.target === comparisonModal) {
+            hideComparison();
+        }
     });
 }
 
@@ -1089,6 +1498,10 @@ function initializeScholarships() {
 initializeScholarships();
 
 totalCount.textContent = SCHOLARSHIPS.length;
+renderCatalogue();
+renderScholarshipStats();
+renderFavorites();
+updateComparisonUI();
 prefill();
 
 window.addEventListener('load', async () => {
