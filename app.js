@@ -477,6 +477,8 @@ const downloadCSVBtn = document.getElementById('downloadCSVBtn');
 const formMsg = document.getElementById('formMsg');
 const xlsxFileInput = document.getElementById('xlsxFile');
 const loadDefaultXlsxBtn = document.getElementById('loadDefaultXlsxBtn');
+const quickTestBtn = document.getElementById('quickTestBtn');
+const clearFiltersBtn = document.getElementById('clearFilters');
 
 /* Persist last profile to localStorage */
 const LAST_PROFILE_KEY = 'sf_last_profile';
@@ -728,14 +730,21 @@ function makeCard(s, kind = 'eligible') {
 
     card.innerHTML = `
     <div class="flex justify-between items-start gap-3">
-      <div>
+      <div class="flex-1">
         <div class="font-semibold">${escapeHtml(s.name)}</div>
         <div class="text-xs text-slate-500 mt-1">${escapeHtml(Array.isArray(s.level) ? s.level.join(', ') : s.level)} • ${escapeHtml(s.course)} • ${escapeHtml(s.amount)}</div>
         <div class="text-xs text-slate-400 mt-2">${escapeHtml(s.description)}</div>
       </div>
-      <div class="text-right text-xs">
+      <div class="text-right text-xs flex flex-col items-end gap-2">
         <div class="text-slate-600">${escapeHtml(s.deadline || 'N/A')}</div>
-        <a href="${s.source}" target="_blank" rel="noopener" class="text-sky-600 text-xs mt-2 inline-block">Source</a>
+        <div>
+          <a href="${s.source}" target="_blank" rel="noopener" class="bg-${kind === 'eligible' ? 'green' : 'blue'}-600 hover:bg-${kind === 'eligible' ? 'green' : 'blue'}-700 text-white text-xs px-4 py-2 rounded-lg font-medium transition-all duration-200 inline-flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+            </svg>
+            Apply Now
+          </a>
+        </div>
       </div>
     </div>
     <div class="mt-3 ${kind === 'eligible' ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'} p-3 rounded-md border">
@@ -757,14 +766,88 @@ function renderResults({ eligible, notEligible, suggestions }) {
 
     eligible.forEach(s => eligibleList.appendChild(makeCard(s, 'eligible')));
     notEligible.forEach(s => notEligibleList.appendChild(makeCard(s, 'notEligible')));
-    suggestions.forEach(t => {
-        const p = document.createElement('p');
-        p.className = 'text-sm text-slate-700';
-        p.textContent = '• ' + t;
-        suggestionsList.appendChild(p);
+    suggestions.forEach((t, index) => {
+        const suggestionCard = document.createElement('div');
+        suggestionCard.className = 'bg-white/80 backdrop-blur-sm border border-slate-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow duration-200';
+        
+        // Different icons for different suggestion types
+        const icons = {
+            gpa: `<svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`,
+            income: `<svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path></svg>`,
+            course: `<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>`,
+            category: `<svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>`,
+            gender: `<svg class="w-5 h-5 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>`,
+            disabled: `<svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>`,
+            state: `<svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>`,
+            default: `<svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+        };
+        
+        let icon = icons.default;
+        const text = t.toLowerCase();
+        if (text.includes('gpa') || text.includes('percentage')) icon = icons.gpa;
+        else if (text.includes('income')) icon = icons.income;
+        else if (text.includes('course') || text.includes('certification')) icon = icons.course;
+        else if (text.includes('category') || text.includes('sc/st/obc')) icon = icons.category;
+        else if (text.includes('women') || text.includes('female') || text.includes('girl')) icon = icons.gender;
+        else if (text.includes('differently-abled') || text.includes('disability')) icon = icons.disabled;
+        else if (text.includes('state') || text.includes('domicile')) icon = icons.state;
+        
+        suggestionCard.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">${icon}</div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-slate-800 leading-relaxed">${escapeHtml(t)}</p>
+                </div>
+                <div class="flex-shrink-0">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Tip ${index + 1}
+                    </span>
+                </div>
+            </div>
+        `;
+        suggestionsList.appendChild(suggestionCard);
     });
+    
+    // Add a call-to-action if there are suggestions
+    if (suggestions.length > 0) {
+        const ctaCard = document.createElement('div');
+        ctaCard.className = 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-lg p-4 mt-4';
+        ctaCard.innerHTML = `
+            <div class="flex items-center justify-between">
+                <div>
+                    <h4 class="font-semibold text-lg">Ready to improve your chances?</h4>
+                    <p class="text-indigo-100 text-sm mt-1">Follow these suggestions and recheck your eligibility</p>
+                </div>
+                <button id="recheckNowBtn" class="bg-white/20 hover:bg-white/30 text-white font-medium px-4 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Recheck Now
+                </button>
+            </div>
+        `;
+        suggestionsList.appendChild(ctaCard);
+    }
 
+    // Add event listener to the recheck button if it exists
+    const recheckNowBtn = document.getElementById('recheckNowBtn');
+    if (recheckNowBtn) {
+        recheckNowBtn.addEventListener('click', () => {
+            // Use the same functionality as the Test Eligibility button
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+                const firstInput = form.querySelector('input[name="name"]');
+                if (firstInput) firstInput.focus();
+            }, 500);
+        });
+    }
+
+    // Update counts
     totalCount.textContent = SCHOLARSHIPS.length;
+    const eligibleCount = document.getElementById('eligibleCount');
+    const notEligibleCount = document.getElementById('notEligibleCount');
+    if (eligibleCount) eligibleCount.textContent = eligible.length;
+    if (notEligibleCount) notEligibleCount.textContent = notEligible.length;
 }
 
 /* -------------------------
@@ -893,6 +976,33 @@ filterLevel.addEventListener('change', () => handleCheck());
 filterCourse.addEventListener('change', () => handleCheck());
 sortBy.addEventListener('change', () => handleCheck());
 eligibleOnly.addEventListener('change', () => handleCheck());
+
+// Floating button functionality
+if (quickTestBtn) {
+    quickTestBtn.addEventListener('click', () => {
+        // Scroll to form and trigger focus
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+            const firstInput = form.querySelector('input[name="name"]');
+            if (firstInput) firstInput.focus();
+        }, 500);
+    });
+}
+
+// Clear all filters functionality
+if (clearFiltersBtn) {
+    clearFiltersBtn.addEventListener('click', () => {
+        // Reset all filter controls
+        searchInput.value = '';
+        filterLevel.value = 'Any';
+        filterCourse.value = 'Any';
+        sortBy.value = 'relevance';
+        eligibleOnly.checked = false;
+        
+        // Trigger handleCheck to refresh results
+        handleCheck();
+    });
+}
 
 // Convert hardcoded scholarships to proper format
 function initializeScholarships() {

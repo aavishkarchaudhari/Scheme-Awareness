@@ -46,3 +46,61 @@
     margin-left: auto;
     margin-right: auto;
 }
+
+/* Floating button animation */
+#floatingTestBtn {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+#quickTestBtn:hover {
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+}
+
+/* Suggestion cards hover effect */
+.suggestion-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom toggle switch for Eligible Only filter */
+#eligibleOnly:checked + .toggle-bg {
+    background-color: #10b981;
+}
+
+#eligibleOnly:checked + .toggle-bg .toggle-dot {
+    transform: translateX(20px);
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+#eligibleOnly:focus + .toggle-bg {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+}
+
+/* Toggle switch hover effects */
+.toggle-bg:hover {
+    background-color: #e5e7eb;
+}
+
+#eligibleOnly:checked + .toggle-bg:hover {
+    background-color: #059669;
+}
+
+/* Enhanced Apply button hover effects */
+.sch-card a[class*="bg-"] {
+    transition: all 0.2s ease;
+}
+
+.sch-card a[class*="bg-"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
