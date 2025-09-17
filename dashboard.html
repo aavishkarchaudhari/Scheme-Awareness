@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduScholar - My Scholarship Dashboard</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-800 leading-relaxed min-h-screen">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-br from-indigo-900 via-blue-800 to-purple-900 py-6 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
+        <div class="absolute top-0 left-0 w-full h-full">
+            <div class="absolute top-4 left-8 w-32 h-32 bg-white/5 rounded-full blur-xl"></div>
+            <div class="absolute bottom-4 right-8 w-48 h-48 bg-purple-400/5 rounded-full blur-2xl"></div>
+        </div>
+
+        <div class="maxw px-6 flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="flex-shrink-0 p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 shadow-lg">
+                    <img src="EduScholar_Logo.png" alt="EduScholar Logo" class="h-10 w-auto">
+                </div>
+                <div>
+                    <h1 class="text-white text-2xl md:text-3xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                        My Dashboard
+                    </h1>
+                    <p class="text-blue-200 text-sm" id="welcomeMessage">Welcome back! Track your scholarship journey</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="window.location.href='form.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30">
+                    📝 Update Profile
+                </button>
+                <button onclick="window.location.href='home.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30">
+                    🏠 Home
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="maxw px-6 py-8">
+        
+        <!-- Achievement Level & Progress -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-r from-yellow-50 via-orange-50 to-red-50 p-6 rounded-2xl shadow-lg border border-orange-200/60 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-orange-200/30 to-transparent rounded-full blur-2xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-gradient-to-r from-yellow-500 to-orange-600 w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg">
+                                <span class="text-2xl" id="achievementBadge">🏆</span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800" id="userLevel">Scholarship Explorer</h2>
+                                <p class="text-slate-600" id="levelDescription">You're on track to achieve your goals!</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold text-orange-600" id="totalPoints">0</div>
+                            <div class="text-sm text-slate-600">Achievement Points</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-slate-600 mb-2">
+                            <span>Progress to next level</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3">
+                            <div class="bg-gradient-to-r from-yellow-500 to-orange-600 h-3 rounded-full transition-all duration-1000" id="progressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Achievements -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="achievementBadges">
+                        <!-- Achievement badges will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Stats Dashboard -->
+        <section class="mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl shadow-lg border border-green-200/60">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-green-500 w-12 h-12 rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">✅</span>
+                        </div>
+                        <div class="text-2xl font-bold text-green-700" id="eligibleCount">0</div>
+                    </div>
+                    <h3 class="text-green-800 font-semibold mb-1">Eligible Scholarships</h3>
+                    <p class="text-green-600 text-sm">Ready to apply</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-2xl shadow-lg border border-blue-200/60">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-blue-500 w-12 h-12 rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">📅</span>
+                        </div>
+                        <div class="text-2xl font-bold text-blue-700" id="deadlineCount">0</div>
+                    </div>
+                    <h3 class="text-blue-800 font-semibold mb-1">Upcoming Deadlines</h3>
+                    <p class="text-blue-600 text-sm">Next 30 days</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-2xl shadow-lg border border-purple-200/60">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-purple-500 w-12 h-12 rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">📋</span>
+                        </div>
+                        <div class="text-2xl font-bold text-purple-700" id="savedCount">0</div>
+                    </div>
+                    <h3 class="text-purple-800 font-semibold mb-1">Saved Scholarships</h3>
+                    <p class="text-purple-600 text-sm">Your favorites</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-orange-50 to-red-50 p-6 rounded-2xl shadow-lg border border-orange-200/60">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-orange-500 w-12 h-12 rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">🎯</span>
+                        </div>
+                        <div class="text-2xl font-bold text-orange-700" id="matchScore">0%</div>
+                    </div>
+                    <h3 class="text-orange-800 font-semibold mb-1">Profile Match</h3>
+                    <p class="text-orange-600 text-sm">Compatibility score</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scholarship Comparison Tool -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-br from-white via-blue-50/50 to-indigo-50/50 backdrop-blur-sm p-8 rounded-3xl shadow-2xl border border-blue-200/60">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-2">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">🔍 Scholarship Comparison</h2>
+                    </div>
+                    <button id="addToComparisonBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200">
+                        + Add Scholarships
+                    </button>
+                </div>
+
+                <div id="comparisonContainer" class="hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse" id="comparisonTable">
+                            <thead>
+                                <tr class="border-b-2 border-slate-200">
+                                    <th class="text-left p-4 font-semibold text-slate-700">Feature</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comparisonTableBody">
+                                <!-- Comparison rows will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-6 flex gap-4 justify-center">
+                        <button id="clearComparisonBtn" class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200">
+                            Clear All
+                        </button>
+                        <button id="exportComparisonBtn" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200">
+                            📄 Export to PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div id="comparisonEmpty" class="text-center py-12">
+                    <div class="text-6xl mb-4">📊</div>
+                    <h3 class="text-xl font-semibold text-slate-700 mb-2">No Scholarships to Compare</h3>
+                    <p class="text-slate-600 mb-4">Select scholarships from your results to compare them side by side</p>
+                    <button onclick="window.location.href='results.html'" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200">
+                        View Available Scholarships
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deadline Calendar -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-r from-orange-50 to-red-50 p-8 rounded-2xl shadow-lg border border-orange-200/60">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-600 rounded-xl p-2">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">📅 Application Deadline Tracker</h2>
+                </div>
+
+                <div id="deadlineTracker" class="space-y-4">
+                    <!-- Deadline items will be inserted here -->
+                </div>
+
+                <div id="noDeadlines" class="text-center py-8">
+                    <div class="text-4xl mb-3">📅</div>
+                    <h3 class="text-lg font-semibold text-slate-700 mb-2">No Upcoming Deadlines</h3>
+                    <p class="text-slate-600">Once you start tracking scholarships, their deadlines will appear here</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI-Powered Recommendations -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-8 rounded-2xl shadow-lg border border-purple-200/60 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-purple-200/30 to-transparent rounded-full blur-3xl"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl p-2">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">🤖 AI-Powered Recommendations</h2>
+                        <span class="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-3 py-1 rounded-full text-sm font-medium">Smart Match</span>
+                    </div>
+
+                    <div id="aiRecommendations" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- AI recommendations will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Application Assistant -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 p-8 rounded-2xl shadow-lg border border-emerald-200/60">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-xl p-2">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">📝 Application Assistant</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white/60 p-6 rounded-xl border border-emerald-200/60">
+                        <h3 class="text-lg font-semibold text-emerald-800 mb-4">📋 Document Checklist</h3>
+                        <div class="space-y-3" id="documentChecklist">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 text-emerald-600 rounded" id="doc_transcripts">
+                                <span class="text-slate-700">Academic Transcripts</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 text-emerald-600 rounded" id="doc_essays">
+                                <span class="text-slate-700">Personal Essays</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 text-emerald-600 rounded" id="doc_recommendations">
+                                <span class="text-slate-700">Letters of Recommendation</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 text-emerald-600 rounded" id="doc_income">
+                                <span class="text-slate-700">Income Certificate</span>
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" class="w-4 h-4 text-emerald-600 rounded" id="doc_id">
+                                <span class="text-slate-700">ID Proof</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/60 p-6 rounded-xl border border-emerald-200/60">
+                        <h3 class="text-lg font-semibold text-emerald-800 mb-4">💡 Application Tips</h3>
+                        <ul class="space-y-3 text-sm text-slate-700">
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1">•</span>
+                                <span>Start applications at least 2 weeks before deadline</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1">•</span>
+                                <span>Keep digital copies of all documents ready</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1">•</span>
+                                <span>Tailor your essays for each scholarship</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1">•</span>
+                                <span>Follow up with recommenders early</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-emerald-600 mt-1">•</span>
+                                <span>Proofread everything before submission</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="maxw px-6 py-8 text-center text-slate-500 border-t border-slate-200 mt-16">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <img src="EduScholar_Logo.png" alt="EduScholar" class="h-5 w-auto">
+                <span class="font-semibold">EduScholar</span>
+            </div>
+            <div class="text-sm">
+                Your personalized scholarship management center. Keep tracking your progress!
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize dashboard data
+        let studentProfile = {};
+        let scholarshipData = [];
+        let userProgress = {
+            points: 0,
+            level: 'Scholarship Explorer',
+            achievements: [],
+            savedScholarships: [],
+            deadlineReminders: []
+        };
+
+        // Load data on page load
+        window.addEventListener('load', () => {
+            loadUserData();
+            initializeDashboard();
+            calculateAchievements();
+        });
+
+        function loadUserData() {
+            try {
+                const profile = localStorage.getItem('studentProfile');
+                const progress = localStorage.getItem('userProgress');
+                
+                if (profile) {
+                    studentProfile = JSON.parse(profile);
+                    document.getElementById('welcomeMessage').textContent = 
+                        `Welcome back, ${studentProfile.name}! Track your scholarship journey`;
+                }
+                
+                if (progress) {
+                    userProgress = JSON.parse(progress);
+                }
+            } catch (e) {
+                console.log('No user data found');
+            }
+        }
+
+        function initializeDashboard() {
+            // Update achievement level display
+            updateAchievementDisplay();
+            
+            // Update stats
+            updateQuickStats();
+            
+            // Generate AI recommendations
+            generateAIRecommendations();
+            
+            // Load deadline tracking
+            loadDeadlineTracker();
+            
+            // Initialize comparison tool
+            initializeComparisonTool();
+        }
+
+        function updateAchievementDisplay() {
+            const badges = ['🌟', '🏆', '🎯', '🚀', '💎'];
+            const levels = ['Starter', 'Explorer', 'Achiever', 'Expert', 'Master'];
+            
+            let levelIndex = Math.floor(userProgress.points / 100);
+            if (levelIndex >= levels.length) levelIndex = levels.length - 1;
+            
+            document.getElementById('achievementBadge').textContent = badges[levelIndex];
+            document.getElementById('userLevel').textContent = `Scholarship ${levels[levelIndex]}`;
+            document.getElementById('totalPoints').textContent = userProgress.points;
+            
+            const progressToNext = (userProgress.points % 100);
+            document.getElementById('progressPercent').textContent = `${progressToNext}%`;
+            document.getElementById('progressBar').style.width = `${progressToNext}%`;
+            
+            // Display achievement badges
+            displayAchievementBadges();
+        }
+
+        function displayAchievementBadges() {
+            const container = document.getElementById('achievementBadges');
+            const achievements = [
+                { icon: '📝', name: 'Profile Complete', earned: !!studentProfile.name },
+                { icon: '🔍', name: 'First Search', earned: userProgress.points > 0 },
+                { icon: '⭐', name: 'Scholar Saver', earned: userProgress.savedScholarships.length > 0 },
+                { icon: '🎯', name: 'Goal Setter', earned: !!studentProfile.goals }
+            ];
+
+            container.innerHTML = achievements.map(achievement => `
+                <div class="text-center p-3 rounded-lg ${achievement.earned ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-500'}">
+                    <div class="text-2xl mb-1">${achievement.icon}</div>
+                    <div class="text-xs font-medium">${achievement.name}</div>
+                    <div class="text-xs">${achievement.earned ? 'Earned!' : 'Locked'}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateQuickStats() {
+            // These would be calculated based on actual data
+            document.getElementById('eligibleCount').textContent = '12';
+            document.getElementById('deadlineCount').textContent = '3';
+            document.getElementById('savedCount').textContent = userProgress.savedScholarships.length;
+            document.getElementById('matchScore').textContent = '85%';
+        }
+
+        function generateAIRecommendations() {
+            const container = document.getElementById('aiRecommendations');
+            const recommendations = [
+                {
+                    title: 'Tech Excellence Scholarship',
+                    reason: 'Perfect match for your Computer Science background',
+                    confidence: '95%',
+                    deadline: '15 days left'
+                },
+                {
+                    title: 'Women in STEM Grant',
+                    reason: 'Gender preference aligns with your profile',
+                    confidence: '88%',
+                    deadline: '25 days left'
+                }
+            ];
+
+            container.innerHTML = recommendations.map(rec => `
+                <div class="bg-white/60 p-4 rounded-xl border border-purple-200/60 hover:shadow-lg transition-all duration-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-semibold text-purple-800">${rec.title}</h3>
+                        <span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs">${rec.confidence}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-3">${rec.reason}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-orange-600 font-medium">⏰ ${rec.deadline}</span>
+                        <button class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg text-xs transition-all duration-200">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadDeadlineTracker() {
+            const container = document.getElementById('deadlineTracker');
+            const noDeadlines = document.getElementById('noDeadlines');
+            
+            // Sample deadlines (would be loaded from actual data)
+            const deadlines = [
+                { name: 'Merit Scholarship Application', date: '2024-10-15', daysLeft: 12, urgent: false },
+                { name: 'Research Grant Proposal', date: '2024-10-08', daysLeft: 5, urgent: true },
+                { name: 'International Study Program', date: '2024-10-25', daysLeft: 22, urgent: false }
+            ];
+
+            if (deadlines.length === 0) {
+                container.style.display = 'none';
+                noDeadlines.style.display = 'block';
+            } else {
+                container.style.display = 'block';
+                noDeadlines.style.display = 'none';
+                
+                container.innerHTML = deadlines.map(deadline => `
+                    <div class="bg-white/60 p-4 rounded-xl border ${deadline.urgent ? 'border-red-300' : 'border-orange-200'} flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="${deadline.urgent ? 'bg-red-500' : 'bg-orange-500'} w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold">
+                                ${deadline.daysLeft}
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-800">${deadline.name}</h3>
+                                <p class="text-sm text-slate-600">Due: ${deadline.date}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="${deadline.urgent ? 'text-red-600' : 'text-orange-600'} font-semibold">
+                                ${deadline.daysLeft} days left
+                            </div>
+                            <button class="text-sm text-blue-600 hover:text-blue-800 font-medium">Set Reminder</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function initializeComparisonTool() {
+            // Initialize comparison functionality
+            document.getElementById('addToComparisonBtn').addEventListener('click', () => {
+                alert('Feature coming soon! You\'ll be able to select scholarships to compare.');
+            });
+        }
+
+        function calculateAchievements() {
+            let points = 0;
+            
+            // Award points for various actions
+            if (studentProfile.name) points += 20; // Profile completion
+            if (studentProfile.goals) points += 15; // Goal setting
+            if (userProgress.savedScholarships.length > 0) points += 10; // Saving scholarships
+            
+            userProgress.points = points;
+            localStorage.setItem('userProgress', JSON.stringify(userProgress));
+        }
+
+        // Document checklist functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('#documentChecklist input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const checklistState = JSON.parse(localStorage.getItem('documentChecklist') || '{}');
+                    checklistState[e.target.id] = e.target.checked;
+                    localStorage.setItem('documentChecklist', JSON.stringify(checklistState));
+                    
+                    // Award points for completing checklist items
+                    if (e.target.checked) {
+                        userProgress.points += 5;
+                        updateAchievementDisplay();
+                    }
+                });
+                
+                // Load saved state
+                const saved = JSON.parse(localStorage.getItem('documentChecklist') || '{}');
+                if (saved[checkbox.id]) {
+                    checkbox.checked = true;
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

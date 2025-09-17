@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduScholar - Your Scholarship Results</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./styles.css">
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- html2canvas for HTML to image conversion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-800 leading-relaxed min-h-screen">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-br from-indigo-900 via-blue-800 to-purple-900 py-6 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
+        <div class="absolute top-0 left-0 w-full h-full">
+            <div class="absolute top-4 left-8 w-32 h-32 bg-white/5 rounded-full blur-xl"></div>
+            <div class="absolute bottom-4 right-8 w-48 h-48 bg-purple-400/5 rounded-full blur-2xl"></div>
+        </div>
+
+        <div class="maxw px-6 flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="flex-shrink-0 p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 shadow-lg">
+                    <img src="EduScholar_Logo.png" alt="EduScholar Logo" class="h-10 w-auto">
+                </div>
+                <div>
+                    <h1 class="text-white text-2xl md:text-3xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                        EduScholar
+                    </h1>
+                    <p class="text-blue-200 text-sm">Your Scholarship Results</p>
+                </div>
+            </div>
+                <div class="flex gap-2">
+                <button onclick="window.location.href='form.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30 text-sm">
+                    ← Edit
+                </button>
+                <button onclick="window.location.href='dashboard.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30 text-sm">
+                    📊 Dashboard
+                </button>
+                <button onclick="window.location.href='news.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30 text-sm">
+                    📰 News
+                </button>
+                <button onclick="window.location.href='home.html'" 
+                    class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg font-medium transition-all duration-200 backdrop-blur-sm border border-white/30 text-sm">
+                    🏠 Home
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="maxw px-6 py-8">
+        
+        <!-- Progress Indicator -->
+        <div class="mb-8">
+            <div class="flex items-center justify-center gap-4 mb-4">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold">✓</div>
+                    <span class="ml-2 text-sm font-medium text-green-600">Profile Complete</span>
+                </div>
+                <div class="w-16 h-1 bg-green-600 rounded"></div>
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                    <span class="ml-2 text-sm font-medium text-blue-600">View Results</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Profile Summary -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-br from-white via-blue-50/50 to-indigo-50/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-blue-200/60">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-2">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Your Profile Summary</h2>
+                </div>
+                <div id="profileSummary" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                    <!-- Profile details will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl shadow-lg border border-green-200/60">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-green-500 w-10 h-10 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">✓</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-green-700" id="eligibleCount">0</div>
+                            <div class="text-green-600 font-medium">Eligible Scholarships</div>
+                        </div>
+                    </div>
+                    <p class="text-green-600 text-sm">Scholarships you qualify for based on your profile</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-red-50 to-rose-50 p-6 rounded-2xl shadow-lg border border-red-200/60">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-red-500 w-10 h-10 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">✗</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-red-700" id="notEligibleCount">0</div>
+                            <div class="text-red-600 font-medium">Not Eligible</div>
+                        </div>
+                    </div>
+                    <p class="text-red-600 text-sm">Scholarships you don't currently qualify for</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-2xl shadow-lg border border-blue-200/60">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-blue-500 w-10 h-10 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">#</span>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-blue-700" id="totalCount">0</div>
+                            <div class="text-blue-600 font-medium">Total Analyzed</div>
+                        </div>
+                    </div>
+                    <p class="text-blue-600 text-sm">Total scholarships in our database</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="mb-8">
+            <!-- Eligible Scholarships -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-green-500 w-8 h-8 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">✓</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800">Eligible Scholarships</h3>
+                        <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium" id="eligibleBadge">0 found</div>
+                    </div>
+                    <button onclick="exportEligibleToPDF()" id="quickPdfExport" class="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-2 text-sm" style="display: none;">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        📄 Export PDF
+                    </button>
+                </div>
+                <div id="eligibleList" class="space-y-4">
+                    <!-- Eligible scholarships will be inserted here -->
+                </div>
+                <div id="noEligible" class="hidden bg-yellow-50 border border-yellow-200 p-6 rounded-xl text-center">
+                    <div class="text-4xl mb-3">😔</div>
+                    <h4 class="text-lg font-semibold text-yellow-800 mb-2">No Eligible Scholarships Found</h4>
+                    <p class="text-yellow-700">Based on your current profile, you don't qualify for any scholarships. Check the suggestions below for ways to improve your eligibility.</p>
+                </div>
+            </div>
+
+            <!-- Not Eligible Scholarships -->
+            <div class="mb-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-red-500 w-8 h-8 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">✗</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">Not Eligible Scholarships</h3>
+                    <div class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium" id="notEligibleBadge">0 found</div>
+                </div>
+                <div id="notEligibleList" class="space-y-4">
+                    <!-- Non-eligible scholarships will be inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Suggestions Section -->
+        <section class="mb-8">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-8 rounded-2xl shadow-lg border border-blue-200/60">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-2">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-800">💡 Smart Suggestions</h3>
+                </div>
+                <div id="suggestionsList" class="space-y-4">
+                    <!-- Suggestions will be inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="text-center">
+            <div class="bg-gradient-to-br from-white via-purple-50 to-pink-50 p-8 rounded-2xl shadow-lg border border-purple-200/60">
+                <h3 class="text-2xl font-bold text-slate-800 mb-4">What's Next?</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 justify-center items-center">
+                    <button onclick="window.location.href='form.html'" 
+                        class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Update Profile
+                    </button>
+                    
+                    <button onclick="exportEligibleToPDF()" 
+                        class="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        📄 Export PDF
+                    </button>
+                    
+                    <button onclick="exportResults()"
+                        class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        💾 Export JSON
+                    </button>
+                    
+                    <button onclick="window.location.href='dashboard.html'" 
+                        class="bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        📊 Dashboard
+                    </button>
+                    
+                    <button onclick="window.location.href='home.html'" 
+                        class="bg-gradient-to-r from-slate-500 to-gray-600 hover:from-slate-600 hover:to-gray-700 text-white px-6 py-3 rounded-xl font-bold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        🏠 Home
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="maxw px-6 py-8 text-center text-slate-500 border-t border-slate-200 mt-16">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <img src="EduScholar_Logo.png" alt="EduScholar" class="h-5 w-auto">
+                <span class="font-semibold">EduScholar</span>
+            </div>
+            <div class="text-sm">
+                Results generated based on your profile. Data processed locally for privacy.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize variables
+        let scholarships = [];
+        let studentProfile = {};
+        let eligibleScholarships = [];
+        let notEligibleScholarships = [];
+
+        // Load scholarship data and process results
+        Promise.all([
+            fetch('./scholarships.json').then(response => response.json()),
+            loadStudentProfile()
+        ]).then(([scholarshipData, profile]) => {
+            scholarships = scholarshipData;
+            studentProfile = profile;
+            
+            if (!studentProfile) {
+                alert('No profile data found. Redirecting to form...');
+                window.location.href = 'form.html';
+                return;
+            }
+            
+            processResults();
+            displayResults();
+        }).catch(error => {
+            console.error('Error loading data:', error);
+            alert('Error loading scholarship data. Please try again.');
+        });
+
+        // Load student profile from localStorage
+        function loadStudentProfile() {
+            try {
+                const profile = localStorage.getItem('studentProfile');
+                return profile ? JSON.parse(profile) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Process scholarship eligibility
+        function processResults() {
+            eligibleScholarships = [];
+            notEligibleScholarships = [];
+
+            scholarships.forEach((scholarship, index) => {
+                const result = checkEligibility(scholarship);
+                const scholarshipWithResult = {
+                    ...scholarship,
+                    id: `sch_${index}`,
+                    eligible: result.eligible,
+                    reasons: result.reasons,
+                    suggestions: result.suggestions
+                };
+
+                if (result.eligible) {
+                    eligibleScholarships.push(scholarshipWithResult);
+                } else {
+                    notEligibleScholarships.push(scholarshipWithResult);
+                }
+            });
+        }
+
+        // Check eligibility for a single scholarship
+        function checkEligibility(scholarship) {
+            let eligible = true;
+            let reasons = [];
+            let suggestions = [];
+
+            // Check education level
+            const levels = scholarship['Educational Level'] ? 
+                scholarship['Educational Level'].split(/[,–/-]/).map(l => l.trim()) : ['Any'];
+            
+            if (!levels.some(level => 
+                level.toLowerCase().includes(studentProfile.level.toLowerCase()) ||
+                level.toLowerCase() === 'all' ||
+                (studentProfile.level === 'School' && (level.includes('11') || level.includes('12'))) ||
+                (studentProfile.level === 'UG' && level.toLowerCase().includes('ug')) ||
+                (studentProfile.level === 'PG' && level.toLowerCase().includes('pg'))
+            )) {
+                eligible = false;
+                reasons.push(`Education level mismatch. Required: ${scholarship['Educational Level']}, You have: ${studentProfile.level}`);
+                suggestions.push(`Consider applying when you reach the required education level: ${scholarship['Educational Level']}`);
+            }
+
+            // Check category eligibility
+            const categories = scholarship['Eligible Category'] ? 
+                scholarship['Eligible Category'].split(/[,/&]/).map(c => c.trim()) : ['All'];
+            
+            if (!categories.some(cat => 
+                cat.toLowerCase() === 'all' || 
+                cat.toLowerCase() === studentProfile.category.toLowerCase() ||
+                (cat.toLowerCase() === 'obc' && studentProfile.category === 'OBC') ||
+                (cat.toLowerCase() === 'sc' && studentProfile.category === 'SC') ||
+                (cat.toLowerCase() === 'st' && studentProfile.category === 'ST')
+            )) {
+                eligible = false;
+                reasons.push(`Category mismatch. Required: ${scholarship['Eligible Category']}, You are: ${studentProfile.category}`);
+            }
+
+            // Check gender eligibility
+            if (scholarship['Gender Specific'] && 
+                scholarship['Gender Specific'] !== 'Both' && 
+                scholarship['Gender Specific'] !== 'Any' &&
+                scholarship['Gender Specific'].toLowerCase() !== studentProfile.gender.toLowerCase()) {
+                
+                if (scholarship['Gender Specific'] === 'Girls Only' && studentProfile.gender !== 'Female') {
+                    eligible = false;
+                    reasons.push(`Gender requirement not met. This scholarship is for girls only.`);
+                }
+            }
+
+            // Check disability eligibility
+            if (scholarship['PWD Eligible'] === 'Yes' && studentProfile.disabled === 'No') {
+                // This is for PWD students only, but student is not disabled
+                // This might still be eligible if it's not exclusive to PWD
+                // We'll be lenient here unless explicitly stated as PWD only
+            }
+
+            // Add success reasons if eligible
+            if (eligible) {
+                reasons.push(`✓ Education level match: ${studentProfile.level}`);
+                reasons.push(`✓ Category match: ${studentProfile.category}`);
+                if (scholarship['Gender Specific'] === 'Girls Only' && studentProfile.gender === 'Female') {
+                    reasons.push(`✓ Gender preference match: Female`);
+                }
+                if (scholarship['PWD Eligible'] === 'Yes' && studentProfile.disabled === 'Yes') {
+                    reasons.push(`✓ PWD eligible and you qualify`);
+                }
+            }
+
+            return { eligible, reasons, suggestions };
+        }
+
+        // Display results on the page
+        function displayResults() {
+            // Update profile summary
+            displayProfileSummary();
+            
+            // Update statistics
+            document.getElementById('eligibleCount').textContent = eligibleScholarships.length;
+            document.getElementById('notEligibleCount').textContent = notEligibleScholarships.length;
+            document.getElementById('totalCount').textContent = scholarships.length;
+            document.getElementById('eligibleBadge').textContent = `${eligibleScholarships.length} found`;
+            document.getElementById('notEligibleBadge').textContent = `${notEligibleScholarships.length} found`;
+
+            // Display scholarships
+            displayScholarshipList('eligibleList', eligibleScholarships, true);
+            displayScholarshipList('notEligibleList', notEligibleScholarships, false);
+            
+            // Show/hide no eligible message and export button
+            const quickPdfExport = document.getElementById('quickPdfExport');
+            if (eligibleScholarships.length === 0) {
+                document.getElementById('noEligible').classList.remove('hidden');
+                if (quickPdfExport) quickPdfExport.style.display = 'none';
+            } else {
+                if (quickPdfExport) quickPdfExport.style.display = 'flex';
+            }
+
+            // Generate suggestions
+            generateSuggestions();
+        }
+
+        // Display profile summary
+        function displayProfileSummary() {
+            const summary = document.getElementById('profileSummary');
+            summary.innerHTML = `
+                <div class="bg-white/60 p-3 rounded-lg">
+                    <div class="font-semibold text-slate-700">Name</div>
+                    <div class="text-slate-600">${studentProfile.name}</div>
+                </div>
+                <div class="bg-white/60 p-3 rounded-lg">
+                    <div class="font-semibold text-slate-700">Education</div>
+                    <div class="text-slate-600">${studentProfile.level} - ${studentProfile.course}</div>
+                </div>
+                <div class="bg-white/60 p-3 rounded-lg">
+                    <div class="font-semibold text-slate-700">Category</div>
+                    <div class="text-slate-600">${studentProfile.category}</div>
+                </div>
+                <div class="bg-white/60 p-3 rounded-lg">
+                    <div class="font-semibold text-slate-700">Income</div>
+                    <div class="text-slate-600">₹${studentProfile.income.toLocaleString()}</div>
+                </div>
+            `;
+        }
+
+        // Display scholarship list
+        function displayScholarshipList(containerId, scholarshipList, isEligible) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            scholarshipList.forEach(scholarship => {
+                const card = createScholarshipCard(scholarship, isEligible);
+                container.appendChild(card);
+            });
+        }
+
+        // Create scholarship card
+        function createScholarshipCard(scholarship, isEligible) {
+            const card = document.createElement('div');
+            card.className = `bg-white rounded-xl shadow-lg border p-6 hover:shadow-xl transition-all duration-200 ${
+                isEligible ? 'border-green-200' : 'border-red-200'
+            }`;
+
+            const statusColor = isEligible ? 'green' : 'red';
+            const statusIcon = isEligible ? '✓' : '✗';
+
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <h4 class="text-lg font-bold text-slate-800 mb-1">${scholarship['Scholarship Name']}</h4>
+                        <p class="text-slate-600 text-sm mb-2">${scholarship['Department/Body']}</p>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="bg-${statusColor}-100 text-${statusColor}-800 px-2 py-1 rounded-full text-xs font-medium">
+                                ${statusIcon} ${isEligible ? 'Eligible' : 'Not Eligible'}
+                            </span>
+                            <span class="bg-slate-100 text-slate-700 px-2 py-1 rounded-full text-xs">${scholarship['Educational Level']}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-slate-600 text-sm mb-2"><strong>Benefits:</strong> ${scholarship['Benefits'] || 'Details not specified'}</p>
+                    <p class="text-slate-600 text-sm mb-2"><strong>Category:</strong> ${scholarship['Eligible Category']}</p>
+                    <p class="text-slate-600 text-sm"><strong>Course:</strong> ${scholarship['Course (Engineering/Medicine/etc)'] || 'All Courses'}</p>
+                </div>
+
+                <div class="mb-4">
+                    <h5 class="font-semibold text-slate-700 text-sm mb-2">${isEligible ? 'Why you qualify:' : 'Why not eligible:'}</h5>
+                    <ul class="text-sm space-y-1">
+                        ${scholarship.reasons.map(reason => 
+                            `<li class="flex items-start gap-2">
+                                <span class="text-${statusColor}-600 mt-1">•</span>
+                                <span class="text-slate-600">${reason}</span>
+                            </li>`
+                        ).join('')}
+                    </ul>
+                </div>
+
+                ${!isEligible && scholarship.suggestions.length > 0 ? `
+                    <div class="mb-4 bg-yellow-50 p-3 rounded-lg">
+                        <h5 class="font-semibold text-yellow-800 text-sm mb-2">💡 Suggestions:</h5>
+                        <ul class="text-sm space-y-1">
+                            ${scholarship.suggestions.map(suggestion => 
+                                `<li class="flex items-start gap-2 text-yellow-700">
+                                    <span class="mt-1">•</span>
+                                    <span>${suggestion}</span>
+                                </li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+
+                <div class="flex gap-3">
+                    ${scholarship['Official Link'] && scholarship['Official Link'] !== '#' ? 
+                        `<a href="${scholarship['Official Link']}" target="_blank" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                            </svg>
+                            Apply Now
+                        </a>` : 
+                        '<span class="text-slate-500 text-sm">Official link not available</span>'
+                    }
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Generate suggestions
+        function generateSuggestions() {
+            const suggestions = [];
+
+            if (eligibleScholarships.length === 0) {
+                suggestions.push({
+                    title: 'Improve Your Academic Performance',
+                    description: 'Many scholarships have GPA or percentage requirements. Focus on improving your grades to qualify for more opportunities.',
+                    actionable: true
+                });
+            }
+
+            if (notEligibleScholarships.some(s => s.reasons.some(r => r.includes('Education level')))) {
+                suggestions.push({
+                    title: 'Plan for Higher Education',
+                    description: 'Several scholarships are available for higher education levels. Consider your future academic goals.',
+                    actionable: false
+                });
+            }
+
+            // Default suggestions
+            suggestions.push({
+                title: 'Keep Your Profile Updated',
+                description: 'Scholarship eligibility can change as you progress in your studies. Update your profile regularly to discover new opportunities.',
+                actionable: true
+            });
+
+            suggestions.push({
+                title: 'Apply Early',
+                description: 'For scholarships you are eligible for, make sure to apply early as many have limited seats and deadlines.',
+                actionable: true
+            });
+
+            displaySuggestions(suggestions);
+        }
+
+        // Display suggestions
+        function displaySuggestions(suggestions) {
+            const container = document.getElementById('suggestionsList');
+            container.innerHTML = '';
+
+            suggestions.forEach(suggestion => {
+                const card = document.createElement('div');
+                card.className = 'bg-white/60 p-4 rounded-xl border border-blue-200/60';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                            <span class="text-white text-sm">💡</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 mb-2">${suggestion.title}</h4>
+                            <p class="text-slate-600 text-sm">${suggestion.description}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Export results function (JSON)
+        function exportResults() {
+            const results = {
+                studentProfile,
+                eligibleScholarships: eligibleScholarships.length,
+                notEligibleScholarships: notEligibleScholarships.length,
+                eligibleList: eligibleScholarships.map(s => ({
+                    name: s['Scholarship Name'],
+                    department: s['Department/Body'],
+                    benefits: s['Benefits'],
+                    reasons: s.reasons
+                })),
+                exportDate: new Date().toISOString()
+            };
+
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `scholarship-results-${studentProfile.name.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        // Export eligible scholarships to PDF function
+        async function exportEligibleToPDF() {
+            if (eligibleScholarships.length === 0) {
+                alert('⚠️ No eligible scholarships found to export!\n\nPlease complete the form first or check if you have any eligible scholarships.');
+                return;
+            }
+
+            // Check if jsPDF is available
+            if (typeof window.jspdf === 'undefined') {
+                alert('⚠️ PDF generation library is not loaded.\n\nPlease check your internet connection and try again.');
+                return;
+            }
+
+            try {
+                // Show loading indicator
+                const loadingModal = document.createElement('div');
+                loadingModal.id = 'pdfLoadingModal';
+                loadingModal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+                loadingModal.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-red-500 to-pink-600 rounded-full flex items-center justify-center">
+                            <div class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Generating PDF Report</h3>
+                        <p class="text-slate-600">Please wait while we create your scholarship report...</p>
+                    </div>
+                `;
+                document.body.appendChild(loadingModal);
+
+                // Use jsPDF
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 20;
+                const contentWidth = pageWidth - 2 * margin;
+                let yPosition = margin;
+
+                // Helper function to add new page if needed
+                function checkPageBreak(neededSpace) {
+                    if (yPosition + neededSpace > pageHeight - margin) {
+                        doc.addPage();
+                        yPosition = margin;
+                        return true;
+                    }
+                    return false;
+                }
+
+                // Helper function to wrap text
+                function wrapText(text, maxWidth) {
+                    const words = text.split(' ');
+                    const lines = [];
+                    let currentLine = '';
+                    
+                    for (const word of words) {
+                        const testLine = currentLine + (currentLine ? ' ' : '') + word;
+                        const testWidth = doc.getTextWidth(testLine);
+                        
+                        if (testWidth <= maxWidth) {
+                            currentLine = testLine;
+                        } else {
+                            if (currentLine) {
+                                lines.push(currentLine);
+                            }
+                            currentLine = word;
+                        }
+                    }
+                    
+                    if (currentLine) {
+                        lines.push(currentLine);
+                    }
+                    
+                    return lines;
+                }
+
+                // Header Section
+                doc.setFillColor(59, 130, 246); // Blue background
+                doc.rect(0, 0, pageWidth, 30, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(24);
+                doc.setFont('helvetica', 'bold');
+                doc.text('EduScholar - Scholarship Report', pageWidth / 2, 20, { align: 'center' });
+                
+                yPosition = 40;
+
+                // Student Profile Summary
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(16);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Student Profile', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`Name: ${studentProfile.name}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`Education: ${studentProfile.level} - ${studentProfile.course}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`Category: ${studentProfile.category}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`Annual Income: ₹${studentProfile.income.toLocaleString()}`, margin, yPosition);
+                yPosition += 5;
+                if (studentProfile.gpa) {
+                    doc.text(`GPA: ${studentProfile.gpa}`, margin, yPosition);
+                    yPosition += 5;
+                }
+                if (studentProfile.percent) {
+                    doc.text(`Percentage: ${studentProfile.percent}%`, margin, yPosition);
+                    yPosition += 5;
+                }
+                yPosition += 10;
+
+                // Summary Statistics
+                doc.setFontSize(16);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Summary Statistics', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'normal');
+                doc.text(`✓ Eligible Scholarships: ${eligibleScholarships.length}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`✗ Not Eligible: ${notEligibleScholarships.length}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`📊 Total Analyzed: ${scholarships.length}`, margin, yPosition);
+                yPosition += 5;
+                doc.text(`📅 Report Generated: ${new Date().toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'long', year: 'numeric', 
+                    hour: '2-digit', minute: '2-digit'
+                })}`, margin, yPosition);
+                yPosition += 15;
+
+                // Eligible Scholarships Section
+                checkPageBreak(20);
+                doc.setFillColor(34, 197, 94); // Green background
+                doc.rect(margin, yPosition - 5, contentWidth, 10, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('✅ ELIGIBLE SCHOLARSHIPS', margin + 5, yPosition + 2);
+                yPosition += 15;
+
+                if (eligibleScholarships.length === 0) {
+                    doc.setTextColor(0, 0, 0);
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'italic');
+                    doc.text('No eligible scholarships found based on your current profile.', margin, yPosition);
+                    yPosition += 10;
+                } else {
+                    // List eligible scholarships
+                    eligibleScholarships.forEach((scholarship, index) => {
+                        checkPageBreak(40); // Check if we need a new page
+
+                        doc.setTextColor(0, 0, 0);
+                        doc.setFontSize(12);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text(`${index + 1}. ${scholarship['Scholarship Name']}`, margin, yPosition);
+                        yPosition += 6;
+
+                        doc.setFontSize(9);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setTextColor(60, 60, 60);
+                        doc.text(`Department: ${scholarship['Department/Body']}`, margin + 5, yPosition);
+                        yPosition += 4;
+                        doc.text(`Education Level: ${scholarship['Educational Level']}`, margin + 5, yPosition);
+                        yPosition += 4;
+                        doc.text(`Category: ${scholarship['Eligible Category']}`, margin + 5, yPosition);
+                        yPosition += 4;
+
+                        // Benefits
+                        if (scholarship['Benefits']) {
+                            const benefitsLines = wrapText(`Benefits: ${scholarship['Benefits']}`, contentWidth - 10);
+                            benefitsLines.forEach(line => {
+                                checkPageBreak(5);
+                                doc.text(line, margin + 5, yPosition);
+                                yPosition += 4;
+                            });
+                        }
+
+                        // Eligibility reasons
+                        if (scholarship.reasons && scholarship.reasons.length > 0) {
+                            doc.setTextColor(34, 197, 94); // Green color for reasons
+                            doc.setFont('helvetica', 'bold');
+                            doc.text('Why you qualify:', margin + 5, yPosition);
+                            yPosition += 4;
+                            
+                            doc.setFont('helvetica', 'normal');
+                            scholarship.reasons.forEach(reason => {
+                                checkPageBreak(5);
+                                const reasonLines = wrapText(`• ${reason}`, contentWidth - 15);
+                                reasonLines.forEach(line => {
+                                    doc.text(line, margin + 10, yPosition);
+                                    yPosition += 4;
+                                });
+                            });
+                        }
+
+                        // Official Link
+                        if (scholarship['Official Link'] && scholarship['Official Link'] !== '#') {
+                            doc.setTextColor(59, 130, 246); // Blue color for links
+                            doc.setFont('helvetica', 'italic');
+                            doc.text('Apply at: ', margin + 5, yPosition);
+                            const linkText = scholarship['Official Link'].length > 60 ? 
+                                scholarship['Official Link'].substring(0, 60) + '...' : 
+                                scholarship['Official Link'];
+                            doc.text(linkText, margin + 20, yPosition);
+                            yPosition += 4;
+                        }
+
+                        yPosition += 6; // Space between scholarships
+                    });
+                }
+
+                // Footer on each page
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(0, pageHeight - 15, pageWidth, 15, 'F');
+                    
+                    doc.setTextColor(100, 100, 100);
+                    doc.setFontSize(8);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Generated by EduScholar - Your Gateway to Educational Funding', margin, pageHeight - 8);
+                    doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin, pageHeight - 8, { align: 'right' });
+                }
+
+                // Generate filename
+                const fileName = `EduScholar-Eligible-Scholarships-${studentProfile.name.replace(/[^a-zA-Z0-9]/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`;
+                
+                // Save the PDF
+                doc.save(fileName);
+                
+                // Remove loading modal
+                loadingModal.remove();
+                
+                // Show success message
+                setTimeout(() => {
+                    alert(`✅ PDF report generated successfully!\n\nFile: ${fileName}\nEligible Scholarships: ${eligibleScholarships.length}\n\nThe PDF has been downloaded to your device.`);
+                }, 500);
+                
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                
+                // Remove loading modal if it exists
+                const loadingModal = document.getElementById('pdfLoadingModal');
+                if (loadingModal) {
+                    loadingModal.remove();
+                }
+                
+                alert('❌ Error generating PDF report. Please try again or contact support if the issue persists.');
+            }
+        }
+
+    </script>
+
+</body>
+</html>
