@@ -1,301 +1,373 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduScholar - Discover Your Scholarship Opportunities</title>
+    <title>Welcome to EduScholar - Your Gateway to Education Scholarships</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="./styles.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Animation classes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .animate-bounce-custom {
+            animation: bounce 2s infinite;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-800 leading-relaxed min-h-screen">
 
-    <!-- HEADER -->
-    <header class="bg-gradient-to-br from-indigo-900 via-blue-800 to-purple-900 py-8 shadow-2xl relative overflow-hidden">
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center gap-3">
+                    <img src="EduScholar_Logo.png" alt="EduScholar Logo" class="h-10 w-auto">
+                    <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        EduScholar
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#about" class="text-slate-700 hover:text-blue-600 transition-colors">About</a>
+                    <a href="#features" class="text-slate-700 hover:text-blue-600 transition-colors">Features</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient text-white py-20 relative overflow-hidden">
         <!-- Background Pattern -->
         <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
         <div class="absolute top-0 left-0 w-full h-full">
-            <div class="absolute top-4 left-8 w-32 h-32 bg-white/5 rounded-full blur-xl"></div>
-            <div class="absolute bottom-4 right-8 w-48 h-48 bg-purple-400/5 rounded-full blur-2xl"></div>
+            <div class="absolute top-10 left-10 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+            <div class="absolute bottom-10 right-10 w-48 h-48 bg-purple-400/10 rounded-full blur-2xl"></div>
+            <div class="absolute top-1/2 left-1/4 w-24 h-24 bg-yellow-400/10 rounded-full blur-lg"></div>
         </div>
 
-        <div class="maxw px-6 flex items-center justify-center gap-6 relative z-10">
-            <div class="flex items-center gap-6">
-                <!-- Logo -->
-                <div class="flex-shrink-0 p-2 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 shadow-lg">
-                    <img src="EduScholar_Logo.png" alt="EduScholar Logo" class="h-14 w-auto md:h-16 lg:h-18">
-                </div>
-
-                <div class="space-y-2 text-center">
-                    <h1 class="text-white text-3xl md:text-4xl lg:text-5xl font-bold leading-tight bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 animate-fadeInUp">
+                    Welcome to 
+                    <span class="bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
                         EduScholar
-                    </h1>
-                    <p class="text-lg md:text-xl font-medium text-blue-100">Your Gateway to Educational Funding</p>
-                    <p class="text-blue-200 text-sm md:text-base max-w-2xl leading-relaxed">
-                        Discover government and foundation scholarships tailored to your profile.
-                        <span class="text-yellow-300 font-medium">Smart matching technology for maximum opportunities.</span>
-                    </p>
+                    </span>
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-blue-100 max-w-3xl mx-auto animate-fadeInUp">
+                    Your comprehensive platform to discover, match, and apply for government and private scholarships across India
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fadeInUp">
+                    <a href="form.html" 
+                       class="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 hover:scale-105 flex items-center gap-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Start Your Scholarship Journey
+                    </a>
+                    <a href="#about" 
+                       class="border-2 border-white/30 hover:border-white/50 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-300 backdrop-blur-sm hover:bg-white/10">
+                        Learn More
+                    </a>
                 </div>
             </div>
         </div>
-    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="maxw px-6 py-12">
-        
-        <!-- Hero Section -->
-        <section class="text-center mb-16">
-            <div class="bg-gradient-to-br from-white via-purple-50 to-pink-50 p-12 rounded-3xl shadow-2xl border border-purple-200/60 backdrop-blur-sm relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-purple-200/30 to-transparent rounded-full blur-3xl"></div>
-                <div class="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-pink-200/30 to-transparent rounded-full blur-2xl"></div>
-                
-                <div class="relative z-10">
-                    <h2 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 bg-clip-text text-transparent mb-6">
-                        Find Your Perfect Scholarship Match
-                    </h2>
-                    <p class="text-xl text-slate-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-                        Stop spending hours searching through irrelevant scholarships. Our intelligent system analyzes your profile 
-                        and instantly matches you with opportunities you're actually eligible for.
-                    </p>
-                    <button onclick="window.location.href='form.html'" 
-                        class="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white px-12 py-4 rounded-2xl font-bold text-xl transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:-translate-y-2 hover:scale-105 flex items-center gap-3 mx-auto border border-white/20 backdrop-blur-sm">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        Check Your Eligibility
-                    </button>
-                </div>
-            </div>
-        </section>
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce-custom">
+            <svg class="w-6 h-6 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
 
-        <!-- What We Do Section -->
-        <section class="mb-16">
-            <div class="bg-gradient-to-br from-white via-blue-50/50 to-indigo-50/50 backdrop-blur-sm p-10 rounded-3xl shadow-2xl border border-blue-200/60 relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-t-3xl"></div>
-                
-                <div class="flex items-center gap-4 mb-8">
-                    <div class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 rounded-2xl p-3 shadow-lg">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-3xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                            What We Do
-                        </h3>
-                        <p class="text-slate-600 text-lg">Connecting students with their ideal scholarship opportunities</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <div class="bg-white/80 p-6 rounded-xl shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Smart Profile Analysis</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Our system analyzes your academic background, financial situation, and personal details to find the best matches.
-                        </p>
-                    </div>
-
-                    <div class="bg-white/80 p-6 rounded-xl shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Comprehensive Database</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Access hundreds of government and foundation scholarships across various categories and educational levels.
-                        </p>
-                    </div>
-
-                    <div class="bg-white/80 p-6 rounded-xl shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                        <div class="bg-gradient-to-r from-purple-500 to-pink-600 w-12 h-12 rounded-lg flex items-center justify-center mb-4">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Instant Results</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Get immediate feedback on your eligibility with clear explanations and personalized recommendations.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- How It Works Section -->
-        <section class="mb-16">
-            <div class="text-center mb-12">
-                <h3 class="text-4xl font-bold bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 bg-clip-text text-transparent mb-4">
-                    How It Works
-                </h3>
-                <p class="text-xl text-slate-600 max-w-2xl mx-auto">
-                    Three simple steps to discover your scholarship opportunities
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">
+                    Empowering Dreams Through
+                    <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Education</span>
+                </h2>
+                <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                    EduScholar is your one-stop solution for finding and applying to scholarships that match your unique profile. 
+                    We believe every student deserves access to quality education regardless of their financial background.
                 </p>
             </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Mission Card -->
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-2xl shadow-lg card-hover border border-blue-200/60">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full p-4 w-16 h-16 mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">Our Mission</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        To democratize access to educational opportunities by connecting deserving students with relevant scholarship programs across India.
+                    </p>
+                </div>
+
+                <!-- Vision Card -->
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl shadow-lg card-hover border border-purple-200/60">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-600 rounded-full p-4 w-16 h-16 mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">Our Vision</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        A future where financial constraints never limit a student's educational aspirations and career growth potential.
+                    </p>
+                </div>
+
+                <!-- Impact Card -->
+                <div class="bg-gradient-to-br from-green-50 to-teal-50 p-8 rounded-2xl shadow-lg card-hover border border-green-200/60">
+                    <div class="bg-gradient-to-r from-green-500 to-teal-600 rounded-full p-4 w-16 h-16 mb-6">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">Our Impact</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Helping thousands of students discover and secure funding for their education through personalized scholarship matching.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-slate-800 mb-4">
+                    Powerful Features for 
+                    <span class="bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">Smart Matching</span>
+                </h2>
+                <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                    Our platform uses intelligent algorithms to match you with the most relevant scholarship opportunities
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Feature 1 -->
+                <div class="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg card-hover border border-slate-200/60">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg p-3 w-14 h-14 mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Smart Profile Matching</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Advanced algorithms analyze your profile to find scholarships that perfectly match your eligibility criteria.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg card-hover border border-slate-200/60">
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg p-3 w-14 h-14 mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Real-time Analytics</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Get instant insights and statistics about available scholarships and your eligibility status.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg card-hover border border-slate-200/60">
+                    <div class="bg-gradient-to-r from-green-500 to-teal-600 rounded-lg p-3 w-14 h-14 mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">PDF Export</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Download personalized scholarship reports with all relevant information and application details.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white/80 backdrop-blur-sm p-6 rounded-xl shadow-lg card-hover border border-slate-200/60">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-600 rounded-lg p-3 w-14 h-14 mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">Smart Suggestions</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Receive personalized recommendations to improve your eligibility for more scholarships.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 bg-gradient-to-br from-indigo-900 via-blue-800 to-purple-900 text-white relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10"></div>
+        <div class="absolute top-0 left-0 w-full h-full">
+            <div class="absolute top-10 left-10 w-32 h-32 bg-white/5 rounded-full blur-xl"></div>
+            <div class="absolute bottom-10 right-10 w-48 h-48 bg-purple-400/5 rounded-full blur-2xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Ready to Find Your 
+                    <span class="bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
+                        Perfect Scholarship?
+                    </span>
+                </h2>
+                <p class="text-xl text-blue-100 mb-8 max-w-3xl mx-auto">
+                    Join thousands of students who have already discovered their path to educational success. 
+                    Start your scholarship journey today!
+                </p>
+                <a href="form.html" 
+                   class="inline-flex items-center gap-3 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white px-10 py-4 rounded-xl font-semibold text-xl transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 hover:scale-105">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    Get Started Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Step 1 -->
-                <div class="relative">
-                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-2xl shadow-lg border border-blue-200/60 text-center relative">
-                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-blue-500 to-indigo-600 w-8 h-8 rounded-full flex items-center justify-center text-white font-bold shadow-lg">
-                            1
-                        </div>
-                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 mt-4">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-2xl font-bold text-slate-800 mb-4">Fill Your Profile</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Provide your academic details, financial background, and personal information through our easy-to-use form.
-                        </p>
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="EduScholar_Logo.png" alt="EduScholar Logo" class="h-10 w-auto">
+                        <span class="text-2xl font-bold text-white">EduScholar</span>
                     </div>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="relative">
-                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 p-8 rounded-2xl shadow-lg border border-purple-200/60 text-center relative">
-                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-purple-500 to-pink-600 w-8 h-8 rounded-full flex items-center justify-center text-white font-bold shadow-lg">
-                            2
-                        </div>
-                        <div class="bg-gradient-to-r from-purple-500 to-pink-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 mt-4">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-2xl font-bold text-slate-800 mb-4">AI Analysis</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Our intelligent system matches your profile against hundreds of scholarship criteria in real-time.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="relative">
-                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-8 rounded-2xl shadow-lg border border-emerald-200/60 text-center relative">
-                        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-emerald-500 to-teal-600 w-8 h-8 rounded-full flex items-center justify-center text-white font-bold shadow-lg">
-                            3
-                        </div>
-                        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 mt-4">
-                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                        </div>
-                        <h4 class="text-2xl font-bold text-slate-800 mb-4">Get Results</h4>
-                        <p class="text-slate-600 leading-relaxed">
-                            Receive a personalized report with eligible scholarships and actionable recommendations.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Features Section -->
-        <section class="mb-16">
-            <div class="bg-gradient-to-r from-slate-50 to-gray-50 p-10 rounded-3xl shadow-2xl border border-slate-200/60">
-                <div class="text-center mb-12">
-                    <h3 class="text-4xl font-bold text-slate-800 mb-4">Why Choose EduScholar?</h3>
-                    <p class="text-xl text-slate-600 max-w-3xl mx-auto">
-                        Our platform offers comprehensive scholarship discovery with advanced matching technology
+                    <p class="text-slate-400 leading-relaxed">
+                        Empowering students across India to achieve their educational dreams through comprehensive scholarship discovery and matching.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    <div class="text-center">
-                        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                            <span class="text-3xl">🎯</span>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Targeted Matching</h4>
-                        <p class="text-slate-600">Find scholarships that perfectly match your profile and circumstances.</p>
-                    </div>
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#about" class="text-slate-400 hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#features" class="text-slate-400 hover:text-white transition-colors">Features</a></li>
+                        <li><a href="form.html" class="text-slate-400 hover:text-white transition-colors">Find Scholarships</a></li>
+                    </ul>
+                </div>
 
-                    <div class="text-center">
-                        <div class="bg-gradient-to-r from-purple-500 to-pink-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                            <span class="text-3xl">⏱️</span>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Save Time</h4>
-                        <p class="text-slate-600">No more hours spent searching through irrelevant scholarship listings.</p>
-                    </div>
-
-                    <div class="text-center">
-                        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                            <span class="text-3xl">💰</span>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Maximize Opportunities</h4>
-                        <p class="text-slate-600">Discover scholarships you might have missed on your own.</p>
-                    </div>
-
-                    <div class="text-center">
-                        <div class="bg-gradient-to-r from-orange-500 to-red-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                            <span class="text-3xl">📊</span>
-                        </div>
-                        <h4 class="text-xl font-bold text-slate-800 mb-3">Clear Results</h4>
-                        <p class="text-slate-600">See eligible and non-eligible scholarships clearly organized.</p>
-                    </div>
+                <!-- Support -->
+                <div>
+                    <h3 class="text-white font-semibold mb-4">Support</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-colors">Terms of Service</a></li>
+                    </ul>
                 </div>
             </div>
-        </section>
 
-        <!-- Call to Action -->
-        <section class="text-center">
-            <div class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-12 rounded-3xl shadow-2xl border border-indigo-200/60 relative overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-r from-indigo-100/50 via-purple-100/50 to-pink-100/50"></div>
-                
-                <div class="relative z-10">
-                    <h3 class="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-6">
-                        Ready to Discover Your Scholarships?
-                    </h3>
-                    <p class="text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-                        Join thousands of students who have found their perfect scholarship match. Start your journey to funding your education today!
+            <div class="border-t border-slate-700 mt-12 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-slate-400 text-sm">
+                        &copy; 2024 EduScholar. All rights reserved. Built for Smart India Hackathon 2024.
                     </p>
-                    
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                        <button onclick="window.location.href='form.html'" 
-                            class="bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 hover:scale-105 flex items-center gap-3">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                            </svg>
-                            Start Your Search Now
-                        </button>
-                        
-                        <div class="flex gap-3">
-                            <button onclick="window.location.href='dashboard.html'" 
-                                class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-2">
-                                📊 Dashboard
-                            </button>
-                            <button onclick="window.location.href='news.html'" 
-                                class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex items-center gap-2">
-                                📰 News
-                            </button>
-                        </div>
-                        
-                        <div class="text-sm text-slate-500 text-center">
-                            ✨ Free • No Registration Required • Instant Results
-                        </div>
-                    </div>
+                    <p class="text-slate-500 text-xs mt-4 md:mt-0">
+                        Prototype — For demonstration purposes. Connect with backend for production use.
+                    </p>
                 </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="maxw px-6 py-8 text-center text-slate-500 border-t border-slate-200 mt-16">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-2">
-                <img src="EduScholar_Logo.png" alt="EduScholar" class="h-6 w-auto">
-                <span class="font-semibold">EduScholar</span>
-            </div>
-            <div class="text-sm">
-                &copy; 2024 EduScholar. Empowering students through education funding opportunities.
             </div>
         </div>
     </footer>
+
+    <!-- Smooth Scrolling Script -->
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add animation classes when elements come into view
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fadeInUp');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards and sections
+        document.querySelectorAll('.card-hover, section > div > div').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
 
 </body>
 </html>
